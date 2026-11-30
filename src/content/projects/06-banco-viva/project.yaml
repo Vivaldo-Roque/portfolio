@@ -1,32 +1,53 @@
-# =============================================================================
+﻿# =============================================================================
 # 06 · BANCO VIVA
 # =============================================================================
 
-id: banco_viva
-order: 6
-category: Web
-tier: lab
-year: "2023"
+id: banco_viva                          # ID único; usado no URL /projects/<id>
+order: 6                                # posição na grelha (1, 2, 3...)
+category: Web                           # "Web" ou "Mobile"
+tier: lab                               # "field" (aplicado no terreno) ou "lab" (estudo & lab)
+year: "2023"                            # ano do projeto
 
-tags:
+tags:                                   # lista de tecnologias (chips + filtros)
   - Python
   - Django
   - Bootstrap
   - Fontawesome
 
-href: "https://github.com/Vivaldo-Roque/bancoviva"
-liveUrl: "https://bancoviva.vercel.app"
+href: "https://github.com/Vivaldo-Roque/bancoviva"  # link principal (GitHub ou loja)
+liveUrl: "https://bancoviva.vercel.app"  # link da versão a correr (botão Live)
 
-image: "bancoviva.png"
-gallery:
-  - "bancoviva.png"
+image: "imgs/bancoviva.png"             # capa/slide de abertura (caminho relativo, ex: imgs/capa.png)
+gallery:                                # lista de imagens do projeto
+  - "imgs/bancoviva.png"
 
-pt:
-  name: "Banco Viva"
-  description: |-
+# Cenas: ordem da lista = ordem dos slides (depois da abertura).
+scenes:                                 # slides extra; ORDEM da lista = ordem dos slides
+  # 1 · vídeo grande
+  - video: "videos/demo.mp4"            # vídeo do slide de abertura (.mp4, URL ou YouTube)
+    poster: "imgs/bancoviva.png"        # imagem mostrada antes do play (opcional)
+    layout: full                        # "split" (texto ao lado) ou "full" (media grande)
+    pt: { eyebrow: "Demo", title: "Em ação", body: "Criar, ler, atualizar e apagar contas." }  # textos em Português
+    en: { eyebrow: "Demo", title: "In action", body: "Create, read, update and delete accounts." }  # textos em Inglês
+
+  # 2 · só texto
+  - pt:                                 # textos em Português
+      eyebrow: "Aprendizagem"           # etiqueta pequena acima do título
+      title: "Um banco para aprender Django"  # título do slide
+      body: "Simula contas bancárias com as operações CRUD básicas. Nasceu como parte da minha jornada de aprendizagem."  # texto curto do slide
+    en:                                 # textos em Inglês
+      eyebrow: "Learning"               # etiqueta pequena acima do título
+      title: "A bank to learn Django"   # título do slide
+      body: "It simulates bank accounts with basic CRUD operations. Built as part of my learning journey."  # texto curto do slide
+
+pt:                                     # textos em Português
+  name: "Banco Viva"                    # nome do projeto
+  description: |-                       # descrição curta no card e no slide de abertura
     Este é um projeto simples criado utilizando a framework Django. Simula um sistema de conta bancária com operações CRUD básicas (Criar, Ler, Atualizar, Apagar). Criei-o como parte da minha jornada de aprendizagem.
 
-en:
-  name: "Bank Viva"
-  description: |-
+en:                                     # textos em Inglês
+  name: "Bank Viva"                     # nome do projeto
+  description: |-                       # descrição curta no card e no slide de abertura
     This is a simple project built using the Django framework. It simulates a bank account system with basic CRUD operations (Create, Read, Update, Delete). I built it as part of my learning journey.
+
+

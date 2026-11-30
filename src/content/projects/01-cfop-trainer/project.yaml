@@ -1,16 +1,16 @@
-# =============================================================================
+﻿# =============================================================================
 # 01 · CFOP TRAINER
 # Para adicionar um novo projeto no futuro, basta criar uma nova subpasta
 # dentro de src/content/projects/ com o seu project.yaml e imagens!
 # =============================================================================
 
-id: cfop_trainer
-order: 1
+id: cfop_trainer                        # ID único; usado no URL /projects/<id>
+order: 1                                # posição na grelha (1, 2, 3...)
 category: Mobile       # "Mobile" ou "Web"
 tier: field            # "field" (Aplicado no Terreno) ou "lab" (Estudo & Lab)
-year: "2024"
+year: "2024"                            # ano do projeto
 
-tags:
+tags:                                   # lista de tecnologias (chips + filtros)
   - Flutter
   - Dart
   - SQLite
@@ -19,18 +19,36 @@ tags:
   - JavaScript
 
 # Links externos (deixa vazio ou remove se não aplicável)
-href: "https://play.google.com/store/apps/details?id=ao.vivalabs.cfop_trainer"
-liveUrl: "https://play.google.com/store/apps/details?id=ao.vivalabs.cfop_trainer"
+href: "https://play.google.com/store/apps/details?id=ao.vivalabs.cfop_trainer"  # link principal (GitHub ou loja)
+liveUrl: "https://play.google.com/store/apps/details?id=ao.vivalabs.cfop_trainer"  # link da versão a correr (botão Live)
 
 # Imagens (basta escrever o nome do ficheiro colocado nesta mesma subpasta do projeto)
-image: "cfoptrainer.png"
-gallery:
-  - "cfoptrainer.png"
+image: "imgs/cfoptrainer.png"           # capa/slide de abertura (caminho relativo, ex: imgs/capa.png)
+gallery:                                # lista de imagens do projeto
+  - "imgs/cfoptrainer.png"
 
 # Textos em Português (PT) e Inglês (EN)
-pt:
-  name: "CFOP Trainer"
-  description: |-
+# Cenas: ordem da lista = ordem dos slides (depois da abertura).
+scenes:                                 # slides extra; ORDEM da lista = ordem dos slides
+  - image: "imgs/comunidade.jpg"        # imagem da cena
+    pt:                                 # textos em Português
+      eyebrow: "Comunidade"
+      title: "Feito para cubers"
+      body: "O cubo junta gente de todas as idades. O CFOP Trainer nasceu para ajudar cada um a evoluir, algoritmo a algoritmo."
+    en:                                 # textos em Inglês
+      eyebrow: "Community"
+      title: "Made for cubers"
+      body: "The cube brings people of all ages together. CFOP Trainer was built to help everyone improve, one algorithm at a time."
+
+  - video: "https://www.youtube.com/watch?v=bJEPzje5Umg"  # vídeo do slide de abertura (.mp4, URL ou YouTube)
+    # poster: "imgs/cfoptrainer.png"
+    layout: full                        # "split" (texto ao lado) ou "full" (media grande)
+    pt: { eyebrow: "Demo", title: "Em ação", body: "Treino de CFOP, passo a passo." }  # textos em Português
+    en: { eyebrow: "Demo", title: "In action", body: "CFOP training, step by step." }  # textos em Inglês
+
+pt:                                     # textos em Português
+  name: "CFOP Trainer"                  # nome do projeto
+  description: |-                       # descrição curta no card e no slide de abertura
     CFOP TRAINER, UMA FERRAMENTA PARA AJUDÁ-LO A APRENDER E TREINAR CFOP.
   # Opcional: podes personalizar os textos das 4 cenas do Showcase aqui se quiseres:
   # scenes:
@@ -39,7 +57,8 @@ pt:
   #     body: "Texto personalizado da cena 1..."
   #     image: "cfoptrainer.png"
 
-en:
-  name: "CFOP Trainer"
-  description: |-
+en:                                     # textos em Inglês
+  name: "CFOP Trainer"                  # nome do projeto
+  description: |-                       # descrição curta no card e no slide de abertura
     CFOP TRAINER, A TOOL TO HELP YOU LEARN AND TRAIN CFOP.
+

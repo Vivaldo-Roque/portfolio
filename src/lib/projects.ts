@@ -1,10 +1,14 @@
-export type Scene = {
-  eyebrow: string;
-  title: string;
-  body: string;
+﻿export type Scene = {
+  eyebrow?: string;
+  title?: string;
+  body?: string;
   accent: string;
   image?: string;
+  video?: string;
+  poster?: string;
   caption?: string;
+  layout?: "split" | "full";
+  i18n?: { pt?: RawProjectSceneYaml; en?: RawProjectSceneYaml };
 };
 
 export type ProjectTier = "field" | "lab";
@@ -13,8 +17,18 @@ export type RawProjectSceneYaml = {
   eyebrow?: string;
   title?: string;
   body?: string;
-  image?: string;
   caption?: string;
+};
+
+/** Shared (language-independent) media of a scene. Text lives in pt/en `scenes` by index. */
+export type RawSceneMediaYaml = {
+  /** Per-language text written right inside the scene (preferred). */
+  pt?: RawProjectSceneYaml;
+  en?: RawProjectSceneYaml;
+  image?: string;
+  video?: string;
+  poster?: string;
+  layout?: "split" | "full";
 };
 
 export type RawProjectLocaleYaml = {
@@ -34,6 +48,9 @@ export type RawProjectYaml = {
   liveUrl?: string;
   image: string;
   gallery?: string[];
+  video?: string;
+  poster?: string;
+  scenes?: RawSceneMediaYaml[];
   pt: RawProjectLocaleYaml;
   en: RawProjectLocaleYaml;
 };
@@ -49,6 +66,8 @@ export type ShowcaseProject = {
   accent: string;
   image: string;
   gallery?: string[];
+  video?: string;
+  poster?: string;
   tier?: ProjectTier;
   year?: string;
   scenes: Scene[];
@@ -65,7 +84,7 @@ export type Project = ShowcaseProject & {
 
 // Automatically index every image/media asset placed inside any project's subfolder
 const projectAssetModules = import.meta.glob<string>(
-  "../content/projects/**/*.{png,jpg,jpeg,webp,gif,svg,avif}",
+  "../content/projects/**/*.{png,jpg,jpeg,webp,gif,svg,avif,mp4,webm}",
   {
     eager: true,
     import: "default",
@@ -124,7 +143,10 @@ export function makeArchitecturalPlaceholder(
 ): string {
   const safeName = projectName.replace(/[&<>"]/g, "");
   const safeScene = sceneTitle.replace(/[&<>"]/g, "");
-  const safeTags = tags.slice(0, 4).join(" · ").replace(/[&<>"]/g, "");
+  const safeTags = tags
+    .slice(0, 4)
+    .join(" · ")
+    .replace(/[&<>"]/g, "");
   const accents = ["#2FBF71", "#38D982", "#26A660", "#2FBF71"];
   const col = accents[sceneIndex % accents.length];
 
@@ -176,49 +198,6 @@ export function makeArchitecturalPlaceholder(
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-export const defaultScenes = (
-  name: string,
-  tags: string[],
-  primaryImage?: string,
-  secondaryImage?: string,
-): Scene[] => [
-  {
-    eyebrow: "Problema",
-    title: "O ponto de partida",
-    body: `${name} nasceu de uma necessidade real — um problema concreto que precisava de uma solução pensada de raíz.`,
-    accent: "from-neutral-800/40 to-neutral-950/40",
-    image: primaryImage || makeArchitecturalPlaceholder(name, "Contexto & Problema Real", tags, 0),
-    caption: "01 · VISÃO GERAL & INTERFACE PRINCIPAL",
-  },
-  {
-    eyebrow: "Stack",
-    title: "Construído com intenção",
-    body: `Escolhi ${tags.join(", ")} para equilibrar performance, manutenção e velocidade de iteração.`,
-    accent: "from-neutral-800/40 to-neutral-950/40",
-    image: makeArchitecturalPlaceholder(name, "Arquitetura & Stack Técnica", tags, 1),
-    caption: `02 · ARQUITETURA (${tags.slice(0, 3).join(" · ")})`,
-  },
-  {
-    eyebrow: "Experiência",
-    title: "Fluído, acessível, focado",
-    body: "Interface limpa, animações sóbrias e foco total no fluxo principal — sem ruído.",
-    accent: "from-neutral-800/40 to-neutral-950/40",
-    image:
-      secondaryImage ||
-      primaryImage ||
-      makeArchitecturalPlaceholder(name, "Fluxo de Utilizador & UI", tags, 2),
-    caption: "03 · EXPERIÊNCIA DE UTILIZADOR & FLUXO",
-  },
-  {
-    eyebrow: "Resultado",
-    title: "O que ficou",
-    body: "Um produto que entrega valor desde o primeiro clique e que continua a evoluir.",
-    accent: "from-neutral-800/40 to-neutral-950/40",
-    image: makeArchitecturalPlaceholder(name, "Performance & Entrega em Produção", tags, 3),
-    caption: "04 · ENTREGA & IMPACTO",
-  },
-];
-
 // Automatically load every .yaml/.yml file inside src/content/projects/<project-folder>/
 // Ignore folders or files starting with "_" (such as _TEMPLATE/project.yaml)
 const projectYamlModules = import.meta.glob<RawProjectYaml>("../content/projects/**/*.{yaml,yml}", {
@@ -230,7 +209,7 @@ export const projects: Project[] = Object.entries(projectYamlModules)
   .filter(([filePath, raw]) => {
     const segments = filePath.split("/");
     const hasUnderscoreSegment = segments.some((seg) => seg.startsWith("_"));
-    return !hasUnderscoreSegment && Boolean(raw && raw.id && raw.pt && raw.en);
+    return !hasUnderscoreSegment && Boolean(raw && raw.id && (raw.pt || raw.en));
   })
   .map(([filePath, raw]) => {
     const folderPath = filePath.substring(0, filePath.lastIndexOf("/"));
@@ -238,7 +217,6 @@ export const projects: Project[] = Object.entries(projectYamlModules)
     const galleryImgs = (raw.gallery || [])
       .map((img) => resolveProjectImage(img, folderPath))
       .filter(Boolean);
-    const secondaryImg = galleryImgs[1] || galleryImgs[0] || primaryImg;
     const defaultName = raw.pt?.name || raw.en?.name || raw.id;
 
     return {
@@ -256,11 +234,42 @@ export const projects: Project[] = Object.entries(projectYamlModules)
       image: primaryImg,
       gallery: galleryImgs.length > 0 ? galleryImgs : [primaryImg],
       folderPath,
-      scenes: defaultScenes(defaultName, raw.tags || [], primaryImg, secondaryImg),
+      video: raw.video ? resolveProjectImage(raw.video, folderPath) : undefined,
+      poster: raw.poster ? resolveProjectImage(raw.poster, folderPath) : undefined,
+      scenes: (raw.scenes || []).map((s) => ({
+        accent: "from-neutral-800/40 to-neutral-950/40",
+        image: s.image ? resolveProjectImage(s.image, folderPath) : undefined,
+        video: s.video ? resolveProjectImage(s.video, folderPath) : undefined,
+        poster: s.poster ? resolveProjectImage(s.poster, folderPath) : undefined,
+        layout: s.layout,
+        i18n: { pt: s.pt, en: s.en },
+      })),
       i18n: {
-        pt: raw.pt,
-        en: raw.en,
+        pt: raw.pt || raw.en,
+        en: raw.en || raw.pt,
       },
     };
   })
   .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+
+/** Merges language-specific text (pt/en `scenes` by index) into the shared scene media. */
+export function localizeProject(raw: Project, language: "pt" | "en"): Project {
+  const loc = raw.i18n?.[language] || raw.i18n?.pt;
+  return {
+    ...raw,
+    name: loc?.name || raw.name,
+    description: loc?.description || raw.description,
+    scenes: raw.scenes.map((scene, i) => {
+      const txt = scene.i18n?.[language] || scene.i18n?.pt || loc?.scenes?.[i];
+      return {
+        ...scene,
+        eyebrow: txt?.eyebrow,
+        title: txt?.title,
+        body: txt?.body,
+        caption: txt?.caption,
+      };
+    }),
+  };
+}
+
+

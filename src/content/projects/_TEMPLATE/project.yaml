@@ -1,11 +1,12 @@
-# =============================================================================
+﻿# =============================================================================
 # PASTA TEMPLATE DE NOVO PROJETO (Ignorada automaticamente porque começa com "_")
 # =============================================================================
 # COMO ADICIONAR UM NOVO PROJETO ISOLADO SEM MEXER NO CÓDIGO:
 # 1. Duplica esta pasta `_TEMPLATE` dentro de `src/content/projects/`
 #    e dá-lhe o nome do teu projeto (ex: `08-meu-novo-projeto/`).
-# 2. Coloca todas as imagens do projeto (capa, capturas de ecrã, etc.)
-#    diretamente dentro dessa mesma subpasta ao lado deste `project.yaml`.
+# 2. Coloca a media do projeto nessa subpasta, de preferência organizada em
+#    `imgs/` (imagens) e `videos/` (vídeos) ao lado deste `project.yaml`.
+#    Nos campos basta o caminho relativo, ex: "imgs/capa.png", "videos/demo.mp4".
 # 3. Preenche os dados abaixo (em `image:` e `gallery:` basta escrever o nome
 #    do ficheiro de imagem que puseste na pasta, ex: `"capa.png"`).
 # =============================================================================
@@ -31,6 +32,28 @@ gallery:
   - "capa.png"
   - "ecra_2.png"
 
+# (OPCIONAL) Vídeo de abertura (ficheiro na pasta .mp4/.webm, URL ou link YouTube).
+# A imagem `image` serve de poster.
+# video: "demo.mp4"
+
+# (OPCIONAL) CENAS DO SHOWCASE
+# - A ORDEM dos slides é a ordem desta lista (de cima para baixo).
+# - O slide de abertura (image/video acima) vem sempre primeiro.
+# - Cada cena: media opcional (image OU video, + poster) e texto em pt/en.
+#   · sem image/video  -> slide só de texto, centralizado
+#   · sem texto        -> media grande e centrada
+#   · layout: "split" (texto ao lado, default) ou "full" (media grande)
+# - Sem `scenes`, só existe o slide de abertura.
+# scenes:
+#   - image: "imgs/ecra_2.png"
+#     pt: { eyebrow: "Problema", title: "O desafio", body: "Frase curta." }
+#     en: { eyebrow: "Problem", title: "The challenge", body: "Short sentence." }
+#   - video: "videos/demo.mp4"        # ou link YouTube
+#     poster: "imgs/ecra_3.png"
+#     layout: full
+#     pt: { caption: "DEMO" }
+#   - pt: { title: "Slide só de texto", body: "Centralizado." }
+#     en: { title: "Text-only slide", body: "Centered." }
 # Textos em Português
 pt:
   name: "Nome do Projeto em Português"
@@ -38,19 +61,13 @@ pt:
     Escreve aqui a descrição do projeto em Português.
     Como estamos a usar "|-" do YAML, podes escrever várias linhas livremente.
 
-  # (OPCIONAL) Se quiseres personalizar os textos ou imagens das 4 cenas do Showcase:
-  # scenes:
-  #   - eyebrow: "Problema"
-  #     title: "O desafio que resolvi"
-  #     body: "Explicação detalhada do problema..."
-  #     image: "captura_cena_1.png"
-  #   - eyebrow: "Stack"
-  #     title: "Arquitetura escolhida"
-  #     body: "Por que escolhi estas tecnologias..."
-  #     image: "captura_cena_2.png"
+
 
 # Textos em Inglês
 en:
   name: "Project Name in English"
   description: |-
     Write your project description in English here.
+
+
+

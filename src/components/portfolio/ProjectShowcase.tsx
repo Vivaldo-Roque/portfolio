@@ -1,60 +1,241 @@
-import { motion, useScroll, useTransform } from "framer-motion";
+﻿import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { ArrowDown, ExternalLink, Pause, Play, X, Smartphone, Monitor } from "lucide-react";
+import {
+  ArrowDown,
+  ExternalLink,
+  Globe,
+  Maximize2,
+  Pause,
+  Play,
+  X,
+  Smartphone,
+  Monitor,
+  Film,
+} from "lucide-react";
 import { Github } from "@/components/portfolio/BrandIcons";
 import { LanguageSwitcher } from "@/components/portfolio/LanguageSwitcher";
-import { makeArchitecturalPlaceholder, type Scene, type ShowcaseProject } from "@/lib/projects";
+import { type Scene, type ShowcaseProject } from "@/lib/projects";
 import { useLanguage } from "@/context/language-context";
 
+type Media = { image?: string; video?: string; poster?: string };
+
+function youtubeEmbed(url: string): string | null {
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+  return m ? `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&autoplay=1` : null;
+}
+
 /**
- * Framed Device / Architectural Mockup Window for each Showcase Scene:
- * Renders a browser or mobile hardware frame around the project screenshot (or architectural placeholder).
+ * YouTube without the grey "3 dots" screen: shows the video thumbnail first
+ * (own poster or YouTube's), and only mounts the iframe after the user clicks play.
+ */
+function YouTubePlayer({
+  id,
+  poster,
+  alt,
+  className,
+  autoLoad,
+}: {
+  id: string;
+  poster?: string;
+  alt: string;
+  className?: string;
+  autoLoad?: boolean;
+}) {
+  const [playing, setPlaying] = useState(!!autoLoad);
+  const thumb = poster || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+  if (playing) {
+    return (
+      <iframe
+        src={`https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1`}
+        title={alt}
+        allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+        className={
+          autoLoad
+            ? "aspect-video w-[min(92vw,1100px)] rounded-xl border border-border bg-black"
+            : className
+        }
+      />
+    );
+  }
+
+  return (
+    <div
+      className={
+        autoLoad
+          ? "group relative aspect-video w-[min(92vw,1100px)] cursor-pointer overflow-hidden rounded-xl border border-border bg-black"
+          : "relative h-full w-full"
+      }
+      onClick={autoLoad ? () => setPlaying(true) : undefined}
+    >
+      <img src={thumb} alt={alt} className="h-full w-full object-cover" />
+      <span className="absolute inset-0 flex items-center justify-center bg-black/30">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-moss text-black shadow-xl transition group-hover:scale-110">
+          <Play className="h-7 w-7 translate-x-0.5" fill="currentColor" />
+        </span>
+      </span>
+    </div>
+  );
+}
+/** Renders an image, a local/remote video file or a YouTube embed. */
+function MediaView({
+  media,
+  alt,
+  interactive,
+  className,
+}: {
+  media: Media;
+  alt: string;
+  /** true inside the lightbox: full controls, sound, no autoplay loop */
+  interactive?: boolean;
+  className?: string;
+}) {
+  if (media.video) {
+    const yt = youtubeEmbed(media.video);
+    if (yt) {
+      const id = yt.match(/embed\/([\w-]+)/)?.[1] ?? "";
+      return (
+        <YouTubePlayer
+          id={id}
+          poster={media.poster}
+          alt={alt}
+          className={className}
+          autoLoad={!!interactive}
+        />
+      );
+    }
+    return (
+      <video
+        src={media.video}
+        poster={media.poster || media.image}
+        className={className}
+        playsInline
+        {...(interactive
+          ? { controls: true, autoPlay: true }
+          : { muted: true, loop: true, autoPlay: true })}
+      />
+    );
+  }
+  return <img src={media.image} alt={alt} loading="eager" className={className} />;
+}
+
+function Lightbox({ media, alt, onClose }: { media: Media; alt: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const isEmbed = !!media.video && !!youtubeEmbed(media.video);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm sm:p-10"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={alt}
+    >
+      <button
+        onClick={onClose}
+        aria-label="Close"
+        className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-input bg-black/80 text-white transition hover:border-moss hover:text-moss"
+      >
+        <X className="h-4 w-4" />
+      </button>
+      <motion.div
+        initial={{ scale: 0.96 }}
+        animate={{ scale: 1 }}
+        exit={{ scale: 0.96 }}
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-full max-w-full items-center justify-center"
+      >
+        <MediaView
+          media={media}
+          alt={alt}
+          interactive
+          className={
+            isEmbed
+              ? "aspect-video w-[min(92vw,1100px)] rounded-xl border border-border bg-black"
+              : "max-h-[88vh] max-w-[94vw] rounded-xl border border-border bg-black object-contain"
+          }
+        />
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/**
+ * Framed Device / Browser window around a project image or video.
+ * Click opens it enlarged in a lightbox.
  */
 function FramedProjectVisual({
-  src,
+  media,
   alt,
   caption,
   isMobile,
   badge,
+  onOpen,
+  wide,
 }: {
-  src: string;
+  media: Media;
   alt: string;
   caption?: string;
   isMobile?: boolean;
   badge?: string;
+  onOpen: (m: Media, alt: string) => void;
+  wide?: boolean;
 }) {
+  const isVideo = !!media.video;
   return (
-    <div className="relative mx-auto w-full max-w-xl">
+    <div className={`relative mx-auto w-full ${wide ? "max-w-4xl" : "max-w-xl"}`}>
       <div className="overflow-hidden rounded-2xl border border-input bg-surface/95 shadow-[0_25px_70px_rgba(0,0,0,0.75)] backdrop-blur-md">
-        <div className="flex items-center justify-between border-b border-border bg-black/80 px-4 py-2.5">
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-moss" />
-            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-            <span className="font-mono-code ml-2 truncate text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+        <div className="flex items-center justify-between gap-3 border-b border-border bg-black/80 px-4 py-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-moss" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-white/20" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-white/20" />
+            <span className="font-mono-code ml-2 min-w-0 truncate text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
               {caption || alt}
             </span>
           </div>
-          <span className="font-mono-code inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-0.5 text-[9px] uppercase tracking-widest text-foreground/80">
-            {isMobile ? (
-              <Smartphone className="h-3 w-3 text-moss" />
-            ) : (
-              <Monitor className="h-3 w-3 text-moss" />
-            )}
-            {badge || (isMobile ? "MOBILE FRAME" : "WEB FRAME")}
-          </span>
+          {badge && (
+            <span className="font-mono-code inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-0.5 text-[9px] uppercase tracking-widest text-foreground/80">
+              {isVideo ? (
+                <Film className="h-3 w-3 text-moss" />
+              ) : isMobile ? (
+                <Smartphone className="h-3 w-3 text-moss" />
+              ) : (
+                <Monitor className="h-3 w-3 text-moss" />
+              )}
+              {badge}
+            </span>
+          )}
         </div>
 
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-black">
+        <button
+          type="button"
+          onClick={() => onOpen(media, alt)}
+          aria-label={`Ampliar: ${alt}`}
+          className="group relative block aspect-[16/10] w-full cursor-zoom-in overflow-hidden bg-black"
+        >
           <div className="absolute inset-0 bg-grid opacity-30" />
-          <img
-            src={src}
+          <MediaView
+            media={media}
             alt={alt}
-            loading="eager"
-            className="relative z-10 h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.02]"
+            className="pointer-events-none relative z-10 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.02]"
           />
           <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-        </div>
+          <span className="font-mono-code absolute bottom-3 right-3 z-30 inline-flex items-center gap-1.5 rounded-full border border-input bg-black/80 px-3 py-1.5 text-[10px] uppercase tracking-widest text-white opacity-80 backdrop-blur-md transition group-hover:border-moss group-hover:text-moss group-hover:opacity-100">
+            <Maximize2 className="h-3 w-3" />
+            {isVideo ? "Play" : "Zoom"}
+          </span>
+        </button>
       </div>
     </div>
   );
@@ -66,12 +247,14 @@ function SceneBlock({
   total,
   project,
   scrollRoot,
+  onOpen,
 }: {
   scene: Scene;
   index: number;
   total: number;
   project: ShowcaseProject & { category?: "Web" | "Mobile" };
   scrollRoot: RefObject<HTMLDivElement | null>;
+  onOpen: (m: Media, alt: string) => void;
 }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
@@ -83,10 +266,59 @@ function SceneBlock({
   const y = useTransform(scrollYProgress, [0, 1], [50, -50]);
   const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
 
-  const visualSrc =
-    scene.image ||
-    makeArchitecturalPlaceholder(project.name, scene.title, project.tags, index - 1);
+  const hasText = !!(scene.title || scene.body || scene.eyebrow);
+  const hasMedia = !!(scene.image || scene.video);
+  const textOnly = !hasMedia;
+  const isFull = textOnly || scene.layout === "full" || !hasText;
   const isEven = index % 2 === 0;
+  const alt = `${project.name}${scene.title ? ` — ${scene.title}` : ""}`;
+
+  const text = hasText && (
+    <div
+      className={
+        textOnly
+          ? "mx-auto max-w-3xl text-center"
+          : isFull
+            ? "mx-auto mb-8 max-w-2xl text-center"
+            : ""
+      }
+    >
+      {scene.eyebrow && (
+        <p
+          className={`font-mono-code flex items-center gap-2 text-xs uppercase tracking-[0.28em] text-moss ${isFull ? "justify-center" : ""}`}
+        >
+          <span className="inline-block h-1.5 w-1.5 rounded-full bg-moss" />
+          {scene.eyebrow} · {String(index + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
+        </p>
+      )}
+      {scene.title && (
+        <h3
+          className={`font-display mt-3 ${textOnly ? "text-4xl sm:text-6xl" : "text-3xl sm:text-5xl"} font-bold leading-tight text-white`}
+        >
+          {scene.title}
+        </h3>
+      )}
+      {scene.body && (
+        <p
+          className={`mt-4 leading-relaxed text-muted-foreground ${textOnly ? "text-lg sm:text-2xl" : "text-base sm:text-lg"}`}
+        >
+          {scene.body}
+        </p>
+      )}
+    </div>
+  );
+
+  const visual = (
+    <FramedProjectVisual
+      media={scene}
+      alt={alt}
+      caption={scene.caption || `${project.name} // ${String(index + 1).padStart(2, "0")}`}
+      isMobile={project.category === "Mobile"}
+      badge={scene.video ? "VIDEO" : `SCENE ${String(index + 1).padStart(2, "0")}`}
+      onOpen={onOpen}
+      wide={isFull}
+    />
+  );
 
   return (
     <section
@@ -98,47 +330,25 @@ function SceneBlock({
 
       <motion.div
         style={{ y, opacity }}
-        className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12"
+        className={`relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-8 ${
+          isFull ? "" : "grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
+        }`}
       >
-        <div className={`lg:col-span-5 ${isEven ? "lg:order-2" : "lg:order-1"}`}>
-          <p className="font-mono-code flex items-center gap-2 text-xs uppercase tracking-[0.28em] text-moss">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-moss" />
-            {scene.eyebrow} · {String(index + 1).padStart(2, "0")}/
-            {String(total).padStart(2, "0")}
-          </p>
-          <h3 className="font-display mt-3 text-3xl font-bold leading-tight text-white sm:text-5xl">
-            {scene.title}
-          </h3>
-          <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {scene.body}
-          </p>
-
-          <div className="mt-6 flex flex-wrap gap-1.5">
-            {project.tags.map((tg) => (
-              <span
-                key={tg}
-                className="font-mono-code rounded-full border border-border bg-surface px-3 py-1 text-[10px] uppercase tracking-widest text-foreground/80"
-              >
-                {tg}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className={`lg:col-span-7 ${isEven ? "lg:order-1" : "lg:order-2"}`}>
-          <FramedProjectVisual
-            src={visualSrc}
-            alt={`${project.name} — ${scene.title}`}
-            caption={scene.caption || `${project.name} // ${scene.eyebrow}`}
-            isMobile={project.category === "Mobile"}
-            badge={`SCENE 0${index + 1}`}
-          />
-        </div>
+        {isFull ? (
+          <>
+            {text}
+            {hasMedia && visual}
+          </>
+        ) : (
+          <>
+            <div className={`lg:col-span-5 ${isEven ? "lg:order-2" : "lg:order-1"}`}>{text}</div>
+            <div className={`lg:col-span-7 ${isEven ? "lg:order-1" : "lg:order-2"}`}>{visual}</div>
+          </>
+        )}
       </motion.div>
     </section>
   );
 }
-
 export default function ProjectShowcase({
   project,
   onClose,
@@ -150,6 +360,8 @@ export default function ProjectShowcase({
   const scrollRoot = useRef<HTMLDivElement>(null);
   const [auto, setAuto] = useState(false);
   const [active, setActive] = useState(0);
+  const [lightbox, setLightbox] = useState<{ media: Media; alt: string } | null>(null);
+  const hasScenes = project.scenes.length > 0;
   const total = project.scenes.length + 1;
 
   useEffect(() => {
@@ -189,9 +401,12 @@ export default function ProjectShowcase({
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const heroImage =
-    project.image ||
-    makeArchitecturalPlaceholder(project.name, "Visão Geral do Produto", project.tags, 0);
+  const heroMedia: Media = {
+    image: project.image,
+    video: project.video,
+    poster: project.poster || project.image,
+  };
+  const openLightbox = (media: Media, alt: string) => setLightbox({ media, alt });
 
   return (
     <div className="relative h-full w-full bg-background">
@@ -200,37 +415,54 @@ export default function ProjectShowcase({
         <div className="pointer-events-auto rounded-full border border-input bg-black/80 px-4 py-2 backdrop-blur-md">
           <p className="font-mono-code flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-moss">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-moss" />
-            showcase · {String(active + 1).padStart(2, "0")}/
-            {String(total).padStart(2, "0")}
+            showcase · {String(active + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
           </p>
-          <p className="font-display text-xs font-semibold text-white sm:text-sm">
-            {project.name}
-          </p>
+          <p className="font-display text-xs font-semibold text-white sm:text-sm">{project.name}</p>
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
           <LanguageSwitcher />
-          <button
-            onClick={() => setAuto((a) => !a)}
-            className="font-mono-code inline-flex items-center gap-2 rounded-full border border-input bg-black/80 px-3.5 py-2 text-[11px] uppercase tracking-widest text-white backdrop-blur-md transition hover:border-moss hover:text-moss"
-            aria-label={auto ? "Pause auto-play" : "Play auto-play"}
-          >
-            {auto ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">
-              {auto ? t("showcase_auto") : t("showcase_scroll")}
-            </span>
-          </button>
+          {hasScenes && (
+            <button
+              onClick={() => setAuto((a) => !a)}
+              className="font-mono-code inline-flex items-center gap-2 rounded-full border border-input bg-black/80 px-3.5 py-2 text-[11px] uppercase tracking-widest text-white backdrop-blur-md transition hover:border-moss hover:text-moss"
+              aria-label={auto ? "Pause auto-play" : "Play auto-play"}
+            >
+              {auto ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">
+                {auto ? t("showcase_auto") : t("showcase_scroll")}
+              </span>
+            </button>
+          )}
+          {project.liveUrl && project.liveUrl !== project.href && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="Live"
+              className="font-mono-code inline-flex items-center gap-2 rounded-full border border-moss/60 bg-black/80 px-3.5 py-2 text-[11px] uppercase tracking-widest text-moss backdrop-blur-md transition hover:bg-moss hover:text-black"
+            >
+              <Globe className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Live</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
           {project.href && project.href !== "#" && (
             <a
               href={project.href}
               target="_blank"
               rel="noreferrer noopener"
+              aria-label={project.href.includes("github.com") ? "GitHub" : "Link"}
               className="font-mono-code inline-flex items-center gap-2 rounded-full border border-input bg-black/80 px-3.5 py-2 text-[11px] uppercase tracking-widest text-white backdrop-blur-md transition hover:border-moss hover:text-moss"
             >
-              <Github className="h-3.5 w-3.5" />
+              {project.href.includes("github.com") ? (
+                <Github className="h-3.5 w-3.5" />
+              ) : (
+                <Globe className="h-3.5 w-3.5" />
+              )}
               <ExternalLink className="h-3 w-3" />
             </a>
-          )}
+          )}{" "}
           <button
             onClick={onClose}
             aria-label="Close showcase"
@@ -242,18 +474,20 @@ export default function ProjectShowcase({
       </div>
 
       {/* Right Scene Progress Dots */}
-      <div className="pointer-events-none absolute right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-3 sm:flex">
-        {Array.from({ length: total }).map((_, i) => (
-          <button
-            key={i}
-            onClick={() => goTo(i)}
-            aria-label={`Go to scene ${i + 1}`}
-            className={`pointer-events-auto h-2.5 rounded-full transition-all ${
-              active === i ? "w-6 bg-moss" : "w-2.5 bg-white/25 hover:bg-white/60"
-            }`}
-          />
-        ))}
-      </div>
+      {hasScenes && (
+        <div className="pointer-events-none absolute right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-3 sm:flex">
+          {Array.from({ length: total }).map((_, i) => (
+            <button
+              key={i}
+              onClick={() => goTo(i)}
+              aria-label={`Go to scene ${i + 1}`}
+              className={`pointer-events-auto h-2.5 rounded-full transition-all ${
+                active === i ? "w-6 bg-moss" : "w-2.5 bg-white/25 hover:bg-white/60"
+              }`}
+            />
+          ))}
+        </div>
+      )}
 
       {auto && (
         <motion.div
@@ -285,7 +519,7 @@ export default function ProjectShowcase({
             <div className="lg:col-span-5">
               <p className="font-mono-code flex items-center gap-2 text-xs uppercase tracking-[0.28em] text-moss">
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-moss" />
-                Showcase · 01/{String(total).padStart(2, "0")}
+                Showcase{hasScenes ? ` · 01/${String(total).padStart(2, "0")}` : ""}
               </p>
               <h1 className="font-display mt-3 text-4xl font-bold leading-[0.98] text-white sm:text-6xl">
                 {project.name}
@@ -303,24 +537,27 @@ export default function ProjectShowcase({
                   </span>
                 ))}
               </div>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <button
-                  onClick={() => goTo(1)}
-                  className="font-mono-code inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-semibold uppercase tracking-widest text-black transition hover:bg-white/90"
-                >
-                  {t("showcase_explore_scenes")}
-                  <ArrowDown className="h-4 w-4" />
-                </button>
-              </div>
+              {hasScenes && (
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <button
+                    onClick={() => goTo(1)}
+                    className="font-mono-code inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-semibold uppercase tracking-widest text-black transition hover:bg-white/90"
+                  >
+                    {t("showcase_explore_scenes")}
+                    <ArrowDown className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="lg:col-span-7">
               <FramedProjectVisual
-                src={heroImage}
+                media={heroMedia}
                 alt={project.name}
+                onOpen={openLightbox}
                 caption={`${project.name} // ${t("showcase_primary_capture")}`}
                 isMobile={project.category === "Mobile"}
-                badge="OVERVIEW"
+                badge={project.video ? "VIDEO" : "OVERVIEW"}
               />
             </div>
           </motion.div>
@@ -335,9 +572,16 @@ export default function ProjectShowcase({
             total={total}
             project={project}
             scrollRoot={scrollRoot}
+            onOpen={openLightbox}
           />
         ))}
       </div>
+      <AnimatePresence>
+        {lightbox && (
+          <Lightbox media={lightbox.media} alt={lightbox.alt} onClose={() => setLightbox(null)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
+

@@ -1,31 +1,67 @@
-# =============================================================================
+﻿# =============================================================================
 # 07 · TICTACTOE (JOGO DA VELHA)
 # =============================================================================
 
-id: tictactoe
-order: 7
-category: Web
-tier: lab
-year: "2022"
+id: tictactoe                           # ID único; usado no URL /projects/<id>
+order: 7                                # posição na grelha (1, 2, 3...)
+category: Web                           # "Web" ou "Mobile"
+tier: lab                               # "field" (aplicado no terreno) ou "lab" (estudo & lab)
+year: "2022"                            # ano do projeto
 
-tags:
+tags:                                   # lista de tecnologias (chips + filtros)
   - CSS
   - HTML
   - JavaScript
 
-href: "https://github.com/Vivaldo-Roque/TicTacToe"
-liveUrl: "https://vivaldo-roque.github.io/TicTacToe"
+href: "https://github.com/Vivaldo-Roque/TicTacToe"  # link principal (GitHub ou loja)
+liveUrl: "https://vivaldo-roque.github.io/TicTacToe"  # link da versão a correr (botão Live)
 
-image: "tictactoe.png"
-gallery:
-  - "tictactoe.png"
+image: "imgs/tictactoe.png"             # capa/slide de abertura (caminho relativo, ex: imgs/capa.png)
+gallery:                                # lista de imagens do projeto
+  - "imgs/tictactoe.png"
 
-pt:
-  name: "Jogo da Velha"
-  description: |-
+# =============================================================================
+# CENAS DO SHOWCASE — a ORDEM é a ordem da lista (de cima para baixo).
+# O slide de abertura (image/video acima) é sempre o primeiro.
+# Cada cena tem a sua media (opcional) e o seu texto em pt/en, tudo junto.
+# =============================================================================
+scenes:                                 # slides extra; ORDEM da lista = ordem dos slides
+  
+  # Cena 1 · só texto (sem media = centralizado)
+  - pt:                                 # textos em Português
+      eyebrow: "Desafio"                # etiqueta pequena acima do título
+      title: "Uma IA que nunca perde"   # título do slide
+      body: "Implementei o algoritmo Minimax: o computador prevê todas as jogadas possíveis e escolhe a melhor."  # texto curto do slide
+    en:                                 # textos em Inglês
+      eyebrow: "Challenge"              # etiqueta pequena acima do título
+      title: "An AI that never loses"   # título do slide
+      body: "I implemented the Minimax algorithm: the computer looks ahead at every possible move and picks the best one."  # texto curto do slide
+
+  # Cena 2 · só texto
+  - pt:                                 # textos em Português
+      eyebrow: "Stack"                  # etiqueta pequena acima do título
+      title: "Simples por escolha"      # título do slide
+      body: "HTML, CSS e JavaScript puro. Sem frameworks, sem dependências, direto ao ponto."  # texto curto do slide
+    en:                                 # textos em Inglês
+      eyebrow: "Stack"                  # etiqueta pequena acima do título
+      title: "Simple by choice"         # título do slide
+      body: "Plain HTML, CSS and JavaScript. No frameworks, no dependencies, straight to the point."  # texto curto do slide
+
+  # Cena 3 · vídeo grande
+  - video: "videos/demo.mp4"            # vídeo do slide de abertura (.mp4, URL ou YouTube)
+    poster: "imgs/tictactoe.png"        # imagem mostrada antes do play (opcional)
+    layout: full                        # "split" (texto ao lado) ou "full" (media grande)
+    pt: { caption: "DEMO" }             # textos em Português
+    en: { caption: "DEMO" }             # textos em Inglês
+    
+pt:                                     # textos em Português
+  name: "Jogo da Velha"                 # nome do projeto
+  description: |-                       # descrição curta no card e no slide de abertura
     JOGO TICTACTOE COM IA USANDO JAVASCRIPT.
 
-en:
-  name: "Tic-Tac-Toe"
-  description: |-
+en:                                     # textos em Inglês
+  name: "Tic-Tac-Toe"                   # nome do projeto
+  description: |-                       # descrição curta no card e no slide de abertura
     TICTACTOE GAME WITH AI USING JAVASCRIPT.
+
+

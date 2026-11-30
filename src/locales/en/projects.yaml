@@ -134,3 +134,6 @@ showcase_result_title: "What remains"
 showcase_result_body: "A product that delivers value from the first click and continues to evolve."
 back_to_projects: "Back to Projects"
 project_not_found: "Project not found"
+
+works_view_grid: "Grid"
+works_view_list: "List"

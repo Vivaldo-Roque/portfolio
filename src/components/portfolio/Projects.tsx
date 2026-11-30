@@ -1,6 +1,18 @@
-import { motion } from "framer-motion";
+﻿import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
-import { ExternalLink, Play, Search, X, Layers, Rocket, FlaskConical, Smartphone, Globe } from "lucide-react";
+import {
+  ExternalLink,
+  Play,
+  Search,
+  X,
+  Layers,
+  Rocket,
+  FlaskConical,
+  Smartphone,
+  Globe,
+  LayoutGrid,
+  List,
+} from "lucide-react";
 import { Github } from "@/components/portfolio/BrandIcons";
 import { Link } from "@tanstack/react-router";
 import { Project, ProjectTier, projects } from "@/lib/projects";
@@ -77,9 +89,7 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
         <h3 className="font-display text-xl font-bold text-white transition group-hover:text-moss">
           {p.name}
         </h3>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-          {p.description}
-        </p>
+        <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{p.description}</p>
 
         {/* Tech tags */}
         <div className="mt-4 flex flex-wrap gap-1.5">
@@ -122,6 +132,93 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
   );
 }
 
+/** Compact horizontal row used by the "list" view. */
+function ProjectRow({ p, i }: { p: Project; i: number }) {
+  const { t } = useLanguage();
+  const isField = p.tier !== "lab";
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, delay: Math.min(i * 0.03, 0.2) }}
+      className="group glass flex flex-col overflow-hidden rounded-2xl border border-border transition hover:border-moss/60 sm:flex-row"
+    >
+      <Link
+        to="/projects/$projectId"
+        params={{ projectId: p.id }}
+        aria-label={`Open ${p.name} showcase`}
+        className="relative block aspect-[16/10] w-full shrink-0 overflow-hidden bg-black sm:w-60"
+      >
+        {p.image && (
+          <img
+            src={p.image}
+            alt={`${p.name} screenshot`}
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-105"
+          />
+        )}
+      </Link>
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5">
+        <div className="font-mono-code flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-widest text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <span
+              className={`inline-block h-1.5 w-1.5 rounded-full ${isField ? "bg-moss" : "bg-white/40"}`}
+            />
+            {isField ? t("works_tier_field_badge") : t("works_tier_lab_badge")}
+          </span>
+          <span className="flex items-center gap-1.5">
+            {p.category === "Web" ? (
+              <Globe className="h-3 w-3 text-moss" />
+            ) : (
+              <Smartphone className="h-3 w-3 text-moss" />
+            )}
+            {p.category === "Web" ? t("type_web") : t("type_mobile")}
+          </span>
+          {p.year && <span>{p.year}</span>}
+        </div>
+        <h3 className="font-display text-lg font-bold text-white transition group-hover:text-moss sm:text-xl">
+          {p.name}
+        </h3>
+        <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+          {p.description}
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {p.tags.map((tag) => (
+            <span
+              key={tag}
+              className="font-mono-code rounded-full border border-border bg-black/50 px-2.5 py-0.5 text-[10px] uppercase tracking-widest text-foreground/80"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center gap-2 p-4 pt-0 sm:flex-col sm:items-stretch sm:justify-center sm:p-5">
+        <Link
+          to="/projects/$projectId"
+          params={{ projectId: p.id }}
+          className="font-mono-code inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-black transition hover:bg-white/90"
+        >
+          <Play className="h-3.5 w-3.5" />
+          {t("showcase_explore")}
+        </Link>
+        {p.href && p.href !== "#" && (
+          <a
+            href={p.href}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="font-mono-code inline-flex items-center justify-center gap-1.5 rounded-full border border-input px-3.5 py-2 text-[11px] uppercase tracking-widest text-foreground transition hover:border-moss hover:text-moss"
+          >
+            <Github className="h-3.5 w-3.5" />
+            {p.href.includes("play.google.com") ? "Google Play" : "GitHub"}
+          </a>
+        )}
+      </div>
+    </motion.article>
+  );
+}
+
 export default function Projects() {
   const { t, language } = useLanguage();
 
@@ -129,6 +226,19 @@ export default function Projects() {
   const [tierFilter, setTierFilter] = useState<"All" | ProjectTier>("All");
   const [tagFilter, setTagFilter] = useState<string>("All");
   const [query, setQuery] = useState("");
+  const [view, setView] = useState<"grid" | "list">(() =>
+    typeof window !== "undefined" && localStorage.getItem("works_view") === "list"
+      ? "list"
+      : "grid",
+  );
+  const changeView = (v: "grid" | "list") => {
+    setView(v);
+    try {
+      localStorage.setItem("works_view", v);
+    } catch {
+      /* ignore */
+    }
+  };
 
   // Localized projects data structure (reads directly from each project's YAML file in src/content/projects/*.yaml)
   const localizedProjects = useMemo(() => {
@@ -161,7 +271,10 @@ export default function Projects() {
       if (categoryFilter !== "All" && p.category !== categoryFilter) return false;
       const tier = p.tier || "field";
       if (tierFilter !== "All" && tier !== tierFilter) return false;
-      if (tagFilter !== "All" && !p.tags.some((tg) => tg.toLowerCase() === tagFilter.toLowerCase())) {
+      if (
+        tagFilter !== "All" &&
+        !p.tags.some((tg) => tg.toLowerCase() === tagFilter.toLowerCase())
+      ) {
         return false;
       }
       if (q) {
@@ -192,7 +305,11 @@ export default function Projects() {
   };
 
   return (
-    <section id="work" className="relative min-h-screen overflow-hidden py-24 sm:py-32" aria-label={t("works_titles")}>
+    <section
+      id="work"
+      className="relative min-h-screen overflow-hidden py-24 sm:py-32"
+      aria-label={t("works_titles")}
+    >
       <div className="pointer-events-none fixed inset-0 bg-grid opacity-30" aria-hidden />
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
@@ -204,7 +321,8 @@ export default function Projects() {
               03 / 04 · {t("works_chapter")}
             </p>
             <h1 className="font-display mt-3 text-3xl font-bold text-white sm:text-5xl">
-              {t("works_title_pre")} <span className="text-foreground">{t("works_title_gradient")}</span>
+              {t("works_title_pre")}{" "}
+              <span className="text-foreground">{t("works_title_gradient")}</span>
             </h1>
             <p className="mt-3 max-w-2xl text-base text-muted-foreground sm:text-lg">
               {t("works_catalog_subtitle")}
@@ -366,23 +484,59 @@ export default function Projects() {
           <p className="font-mono-code text-xs uppercase tracking-widest text-muted-foreground">
             {t("works_showing_count", { shown: filtered.length, total: counts.total })}
           </p>
+          <div
+            className="flex items-center gap-1 rounded-xl border border-border bg-black/50 p-1"
+            role="group"
+          >
+            {(
+              [
+                ["grid", LayoutGrid, t("works_view_grid")],
+                ["list", List, t("works_view_list")],
+              ] as const
+            ).map(([id, Icon, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => changeView(id)}
+                aria-pressed={view === id}
+                aria-label={label}
+                title={label}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono-code text-[10px] uppercase tracking-widest transition ${
+                  view === id
+                    ? "bg-white font-semibold text-black"
+                    : "text-muted-foreground hover:text-white"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Projects Grid */}
         {filtered.length > 0 ? (
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((p, i) => (
-              <ProjectCard key={p.id} p={p} i={i} />
-            ))}
+          <div
+            className={
+              view === "grid"
+                ? "mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                : "mt-6 flex flex-col gap-4"
+            }
+          >
+            {filtered.map((p, i) =>
+              view === "grid" ? (
+                <ProjectCard key={p.id} p={p} i={i} />
+              ) : (
+                <ProjectRow key={p.id} p={p} i={i} />
+              ),
+            )}
           </div>
         ) : (
           <div className="mt-10 rounded-2xl border border-border bg-surface/60 p-12 text-center">
             <p className="font-display text-xl font-semibold text-white">
               {t("works_empty_title")}
             </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t("works_empty_subtitle")}
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("works_empty_subtitle")}</p>
             <button
               type="button"
               onClick={resetFilters}

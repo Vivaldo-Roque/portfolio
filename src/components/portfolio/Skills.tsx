@@ -1,7 +1,16 @@
-import { motion } from "framer-motion";
-import { useMemo, useState } from "react";
+﻿import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Compass, Cpu, FlaskConical, Layers, Rocket, Terminal } from "lucide-react";
+import {
+  ArrowUpRight,
+  X,
+  Compass,
+  Cpu,
+  FlaskConical,
+  Layers,
+  Rocket,
+  Terminal,
+} from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { projects } from "@/lib/projects";
 import { SKILLS, type SkillTierId } from "@/config/skills-data";
@@ -10,7 +19,7 @@ export default function Skills() {
   const { t, language } = useLanguage();
 
   const [activeTier, setActiveTier] = useState<"all" | SkillTierId>("all");
-  const [selectedId, setSelectedId] = useState<string>("flutter");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const tiers: {
     id: SkillTierId;
@@ -55,9 +64,22 @@ export default function Skills() {
   ];
 
   const selectedSkill = useMemo(
-    () => SKILLS.find((s) => s.id === selectedId) || SKILLS[0],
+    () => SKILLS.find((s) => s.id === selectedId) || null,
     [selectedId],
   );
+
+  // Close the detail drawer with Escape and lock page scroll while it is open
+  useEffect(() => {
+    if (!selectedId) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelectedId(null);
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [selectedId]);
 
   const visibleTiers = useMemo(
     () => (activeTier === "all" ? tiers : tiers.filter((tr) => tr.id === activeTier)),
@@ -133,9 +155,9 @@ export default function Skills() {
         </div>
 
         {/* Main interactive layout: 3 Honest Depth Zones + Sticky Inspector */}
-        <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-start">
+        <div className="mt-10">
           {/* LEFT: The 3 Honest Zones */}
-          <div className="space-y-10 lg:col-span-7 xl:col-span-8">
+          <div className="space-y-10">
             {visibleTiers.map((tr) => {
               const items = SKILLS.filter((s) => s.tier === tr.id);
               const TierIcon = tr.Icon;
@@ -160,9 +182,9 @@ export default function Skills() {
                   </p>
 
                   {/* Skill Cards inside this zone */}
-                  <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {items.map((sk) => {
-                      const isSelected = sk.id === selectedSkill.id;
+                      const isSelected = sk.id === selectedSkill?.id;
                       return (
                         <motion.button
                           key={sk.id}
@@ -214,99 +236,130 @@ export default function Skills() {
           </div>
 
           {/* RIGHT: Sticky Inspector ("Raio-X de Experiência Real") */}
-          <aside className="lg:sticky lg:top-24 lg:col-span-5 xl:col-span-4">
-            <div className="overflow-hidden rounded-2xl border border-input bg-surface/95 p-6 shadow-2xl backdrop-blur-md">
-              <div className="flex items-center justify-between border-b border-border pb-4">
-                <span className="font-mono-code flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-moss">
-                  <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-moss" />
-                  {t("skills_inspector_title")}
-                </span>
-                <Cpu className="h-4 w-4 text-muted-foreground" />
-              </div>
-
-              {/* Selected Skill Header */}
-              <div className="mt-5 flex items-center gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-input bg-black p-3">
-                  <img
-                    src={selectedSkill.icon}
-                    alt={selectedSkill.name}
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-                <div>
-                  <span className="font-mono-code rounded-full border border-border bg-black px-2.5 py-0.5 text-[9px] uppercase tracking-widest text-muted-foreground">
-                    {selectedSkill.tier === "field"
-                      ? t("skills_inspector_tier_field")
-                      : selectedSkill.tier === "foundation"
-                        ? t("skills_inspector_tier_foundation")
-                        : t("skills_inspector_tier_explored")}
-                  </span>
-                  <h3 className="font-display mt-1.5 text-2xl font-bold text-white">
-                    {selectedSkill.name}
-                  </h3>
-                </div>
-              </div>
-
-              {/* Honest summary & story */}
-              <div className="mt-5 space-y-3 rounded-xl border border-border bg-black/70 p-4">
-                <p className="text-sm font-medium leading-snug text-white">
-                  {t(`skill_${selectedSkill.id}_headline`)}
-                </p>
-                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  {t(`skill_${selectedSkill.id}_story`)}
-                </p>
-              </div>
-
-              {/* Concrete proof / where I used it */}
-              <div className="mt-5">
-                <p className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                  {t("skills_inspector_where")}
-                </p>
-                <p className="font-mono-code mt-1 text-xs text-moss">
-                  • {t(`skill_${selectedSkill.id}_evidence`)}
-                </p>
-
-                {selectedSkill.relatedProjects.length > 0 ? (
-                  <div className="mt-3 space-y-2">
-                    {selectedSkill.relatedProjects.map((rp) => (
-                      <Link
-                        key={rp.id}
-                        to="/projects/$projectId"
-                        params={{ projectId: rp.id }}
-                        className="group flex items-center justify-between rounded-xl border border-border bg-black/80 px-3.5 py-2.5 text-xs text-white transition hover:border-moss"
-                      >
-                        <span className="font-display font-semibold group-hover:text-moss">
-                          {projects.find((p) => p.id === rp.id)?.i18n?.[language]?.name ||
-                            t(rp.nameKey)}
-                        </span>
-                        <span className="font-mono-code inline-flex items-center gap-1 text-[10px] uppercase tracking-widest text-muted-foreground group-hover:text-white">
-                          {t("showcase_title")}
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="mt-3 rounded-xl border border-border bg-black/40 p-3 text-xs text-muted-foreground">
-                    {selectedSkill.tier === "foundation"
-                      ? t("skills_inspector_empty_foundation")
-                      : t("skills_inspector_empty_explored")}
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-6 border-t border-border pt-4">
-                <Link
-                  to="/chapter/$chapterId"
-                  params={{ chapterId: "work" }}
-                  className="font-mono-code flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-black transition hover:bg-white/90"
+          <AnimatePresence>
+            {selectedSkill && (
+              <>
+                <motion.div
+                  key="backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setSelectedId(null)}
+                  className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm"
+                />
+                <motion.aside
+                  key="panel"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={selectedSkill.name}
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 40 }}
+                  transition={{ duration: 0.22 }}
+                  className="fixed inset-x-0 bottom-0 z-[70] max-h-[85vh] overflow-y-auto rounded-t-3xl border border-input bg-surface shadow-2xl sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-4 sm:max-h-[calc(100vh-2rem)] sm:w-[26rem] sm:rounded-3xl"
                 >
-                  <Compass className="h-3.5 w-3.5" />
-                  {t("skills_inspector_all_projects")}
-                </Link>
-              </div>
-            </div>
-          </aside>
+                  <div className="p-5 sm:p-6">
+                    <div className="flex items-center justify-between border-b border-border pb-4">
+                      <span className="font-mono-code flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-moss">
+                        <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-moss" />
+                        {t("skills_inspector_title")}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(null)}
+                        aria-label="Close"
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-input text-white transition hover:border-moss hover:text-moss"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    {/* Selected Skill Header */}
+                    <div className="mt-5 flex items-center gap-4">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-input bg-black p-3">
+                        <img
+                          src={selectedSkill.icon}
+                          alt={selectedSkill.name}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                      <div>
+                        <span className="font-mono-code rounded-full border border-border bg-black px-2.5 py-0.5 text-[9px] uppercase tracking-widest text-muted-foreground">
+                          {selectedSkill.tier === "field"
+                            ? t("skills_inspector_tier_field")
+                            : selectedSkill.tier === "foundation"
+                              ? t("skills_inspector_tier_foundation")
+                              : t("skills_inspector_tier_explored")}
+                        </span>
+                        <h3 className="font-display mt-1.5 text-2xl font-bold text-white">
+                          {selectedSkill.name}
+                        </h3>
+                      </div>
+                    </div>
+
+                    {/* Honest summary & story */}
+                    <div className="mt-5 space-y-3 rounded-xl border border-border bg-black/70 p-4">
+                      <p className="text-sm font-medium leading-snug text-white">
+                        {t(`skill_${selectedSkill.id}_headline`)}
+                      </p>
+                      <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                        {t(`skill_${selectedSkill.id}_story`)}
+                      </p>
+                    </div>
+
+                    {/* Concrete proof / where I used it */}
+                    <div className="mt-5">
+                      <p className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                        {t("skills_inspector_where")}
+                      </p>
+                      <p className="font-mono-code mt-1 text-xs text-moss">
+                        • {t(`skill_${selectedSkill.id}_evidence`)}
+                      </p>
+
+                      {selectedSkill.relatedProjects.length > 0 ? (
+                        <div className="mt-3 space-y-2">
+                          {selectedSkill.relatedProjects.map((rp) => (
+                            <Link
+                              key={rp.id}
+                              to="/projects/$projectId"
+                              params={{ projectId: rp.id }}
+                              className="group flex items-center justify-between rounded-xl border border-border bg-black/80 px-3.5 py-2.5 text-xs text-white transition hover:border-moss"
+                            >
+                              <span className="font-display font-semibold group-hover:text-moss">
+                                {projects.find((p) => p.id === rp.id)?.i18n?.[language]?.name ||
+                                  t(rp.nameKey)}
+                              </span>
+                              <span className="font-mono-code inline-flex items-center gap-1 text-[10px] uppercase tracking-widest text-muted-foreground group-hover:text-white">
+                                {t("showcase_title")}
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="mt-3 rounded-xl border border-border bg-black/40 p-3 text-xs text-muted-foreground">
+                          {selectedSkill.tier === "foundation"
+                            ? t("skills_inspector_empty_foundation")
+                            : t("skills_inspector_empty_explored")}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-6 border-t border-border pt-4">
+                      <Link
+                        to="/chapter/$chapterId"
+                        params={{ chapterId: "work" }}
+                        className="font-mono-code flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-black transition hover:bg-white/90"
+                      >
+                        <Compass className="h-3.5 w-3.5" />
+                        {t("skills_inspector_all_projects")}
+                      </Link>
+                    </div>
+                  </div>
+                </motion.aside>
+              </>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </section>

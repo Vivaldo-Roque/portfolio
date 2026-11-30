@@ -1,32 +1,61 @@
-# =============================================================================
+﻿# =============================================================================
 # 02 · ISKA MINHAS NOTAS
 # =============================================================================
 
-id: iska_minhas_notas
-order: 2
-category: Mobile
-tier: field
-year: "2023"
+id: iska_minhas_notas                   # ID único; usado no URL /projects/<id>
+order: 2                                # posição na grelha (1, 2, 3...)
+category: Mobile                        # "Web" ou "Mobile"
+tier: field                             # "field" (aplicado no terreno) ou "lab" (estudo & lab)
+year: "2023"                            # ano do projeto
 
-tags:
+tags:                                   # lista de tecnologias (chips + filtros)
   - Android
   - Java
   - Jsoup
   - Apache POI
   - HTML
 
-href: "https://github.com/Vivaldo-Roque/ISKA_Minhas_Notas"
+href: "https://github.com/Vivaldo-Roque/ISKA_Minhas_Notas"  # link principal (GitHub ou loja)
 
-image: "iskaminhasnotas.png"
-gallery:
-  - "iskaminhasnotas.png"
+image: "imgs/iskaminhasnotas.png"       # capa/slide de abertura (caminho relativo, ex: imgs/capa.png)
+gallery:                                # lista de imagens do projeto
+  - "imgs/iskaminhasnotas.png"
 
-pt:
-  name: "ISKA MINHAS NOTAS"
-  description: |-
+# Cenas: ordem da lista = ordem dos slides (depois da abertura).
+scenes:                                 # slides extra; ORDEM da lista = ordem dos slides
+  # 1 · só texto
+  - pt:                                 # textos em Português
+      eyebrow: "Desafio"                # etiqueta pequena acima do título
+      title: "As notas presas num portal"  # título do slide
+      body: "Os dados do aluno estavam na secretaria online do ISKA. O app entra com as credenciais do aluno e traz tudo para o telemóvel."  # texto curto do slide
+    en:                                 # textos em Inglês
+      eyebrow: "Challenge"              # etiqueta pequena acima do título
+      title: "Grades locked in a portal"  # título do slide
+      body: "Student data lived in ISKA's online secretary. The app signs in with the student's credentials and brings everything to the phone."  # texto curto do slide
+
+  # 2 · só texto
+  - pt:                                 # textos em Português
+      eyebrow: "Stack"                  # etiqueta pequena acima do título
+      title: "Android nativo, sem API"  # título do slide
+      body: "Java no Android. Jsoup lê o HTML do portal e Apache POI gera os ficheiros de exportação."  # texto curto do slide
+    en:                                 # textos em Inglês
+      eyebrow: "Stack"                  # etiqueta pequena acima do título
+      title: "Native Android, no API"   # título do slide
+      body: "Java on Android. Jsoup parses the portal's HTML and Apache POI builds the export files."  # texto curto do slide
+
+  # 3 · vídeo grande
+  - video: "https://www.youtube.com/watch?v=LoRM9yx5YAk"  # vídeo do slide de abertura (.mp4, URL ou YouTube)
+    # poster: "imgs/iskaminhasnotas.png"
+    layout: full                        # "split" (texto ao lado) ou "full" (media grande)
+    pt: { eyebrow: "Demo", title: "Em ação", body: "Do login às notas, em poucos toques." }  # textos em Português
+    en: { eyebrow: "Demo", title: "In action", body: "From login to grades in a few taps." }  # textos em Inglês
+
+pt:                                     # textos em Português
+  name: "ISKA Minhas Notas"             # nome do projeto
+  description: |-                       # descrição curta no card e no slide de abertura
     APLICATIVO CAPAZ DE EXTRAIR DADOS DO ALUNO DA SECRETARIA ONLINE DO ISKA ATRAVÉS DAS CREDENCIAIS DO ALUNO.
 
-en:
-  name: "ISKA MINHAS NOTAS"
-  description: |-
+en:                                     # textos em Inglês
+  name: "ISKA Minhas Notas"             # nome do projeto
+  description: |-                       # descrição curta no card e no slide de abertura
     APPLICATION CAPABLE OF EXTRACTING STUDENT DATA FROM ISKA'S ONLINE SECRETARY THROUGH THE STUDENT'S CREDENTIALS.

@@ -135,3 +135,6 @@ showcase_result_title: "O que ficou"
 showcase_result_body: "Um produto que entrega valor desde o primeiro clique e que continua a evoluir."
 back_to_projects: "Voltar aos Projetos"
 project_not_found: "Projeto não encontrado"
+
+works_view_grid: "Grelha"
+works_view_list: "Lista"

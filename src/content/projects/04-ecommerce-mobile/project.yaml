@@ -1,14 +1,14 @@
-# =============================================================================
+﻿# =============================================================================
 # 04 · ECOMMERCE MOBILE APP
 # =============================================================================
 
-id: ecommerce_mobile
-order: 4
-category: Mobile
-tier: field
-year: "2024"
+id: ecommerce_mobile                    # ID único; usado no URL /projects/<id>
+order: 4                                # posição na grelha (1, 2, 3...)
+category: Mobile                        # "Web" ou "Mobile"
+tier: field                             # "field" (aplicado no terreno) ou "lab" (estudo & lab)
+year: "2024"                            # ano do projeto
 
-tags:
+tags:                                   # lista de tecnologias (chips + filtros)
   - Flutter
   - Dart
   - GetX
@@ -16,19 +16,20 @@ tags:
   - Firebase Firestore
   - Firebase Hosting
 
-href: "https://github.com/Vivaldo-Roque/"
+href: "https://github.com/Vivaldo-Roque/"  # link principal (GitHub ou loja)
 
-image: "flutter_ecommerce_1.png"
-gallery:
-  - "flutter_ecommerce_1.png"
-  - "flutter_ecommerce_1.jpg"
+image: "imgs/flutter_ecommerce_1.png"   # capa/slide de abertura (caminho relativo, ex: imgs/capa.png)
+gallery:                                # lista de imagens do projeto
+  - "imgs/flutter_ecommerce_1.png"
+  - "imgs/flutter_ecommerce_1.jpg"
 
-pt:
-  name: "App Mobile de Ecommerce"
-  description: |-
+pt:                                     # textos em Português
+  name: "App Mobile de Ecommerce"       # nome do projeto
+  description: |-                       # descrição curta no card e no slide de abertura
     UMA APLICAÇÃO MOBILE DE ECOMMERCE COMPLETA CONSTRUÍDA COM FLUTTER, PROPORCIONANDO UMA EXPERIÊNCIA DE COMPRA PERFEITA PARA OS USUÁRIOS.
 
-en:
-  name: "Ecommerce Mobile App"
-  description: |-
+en:                                     # textos em Inglês
+  name: "Ecommerce Mobile App"          # nome do projeto
+  description: |-                       # descrição curta no card e no slide de abertura
     A FULL-FEATURED ECOMMERCE MOBILE APPLICATION BUILT WITH FLUTTER, PROVIDING A SEAMLESS SHOPPING EXPERIENCE FOR USERS.
+

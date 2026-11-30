@@ -1,14 +1,14 @@
-# =============================================================================
+﻿# =============================================================================
 # 05 · ECOMMERCE WEB ADMIN DASHBOARD
 # =============================================================================
 
-id: ecommerce_web_admin
-order: 5
-category: Web
-tier: field
-year: "2024"
+id: ecommerce_web_admin                 # ID único; usado no URL /projects/<id>
+order: 5                                # posição na grelha (1, 2, 3...)
+category: Web                           # "Web" ou "Mobile"
+tier: field                             # "field" (aplicado no terreno) ou "lab" (estudo & lab)
+year: "2024"                            # ano do projeto
 
-tags:
+tags:                                   # lista de tecnologias (chips + filtros)
   - Flutter
   - Dart
   - GetX
@@ -16,19 +16,34 @@ tags:
   - Firebase Firestore
   - Firebase Hosting
 
-href: "https://github.com/Vivaldo-Roque/"
+href: "https://github.com/Vivaldo-Roque/"  # link principal (GitHub ou loja)
 
-image: "flutter_web_ecommerce_1.png"
-gallery:
-  - "flutter_web_ecommerce_1.png"
-  - "flutter_web_ecommerce_2.png"
+image: "imgs/flutter_web_ecommerce_1.png"  # capa/slide de abertura (caminho relativo, ex: imgs/capa.png)
+gallery:                                # lista de imagens do projeto
+  - "imgs/flutter_web_ecommerce_1.png"
+  - "imgs/flutter_web_ecommerce_2.png"
 
-pt:
-  name: "Dashboard Admin Web de Ecommerce"
-  description: |-
+# Cenas do showcase (OPCIONAL): a ordem da lista = ordem dos slides.
+# Sem `scenes`, o showcase mostra apenas o slide de abertura.
+scenes:                                 # slides extra; ORDEM da lista = ordem dos slides
+  - image: "flutter_web_ecommerce_2.png"  # capa/slide de abertura (caminho relativo, ex: imgs/capa.png)
+    pt:                                 # textos em Português
+      eyebrow: "Operação"               # etiqueta pequena acima do título
+      title: "Tudo num só painel"       # título do slide
+      body: "Encomendas, clientes e stock em tempo real."  # texto curto do slide
+    en:                                 # textos em Inglês
+      eyebrow: "Operations"             # etiqueta pequena acima do título
+      title: "Everything in one panel"  # título do slide
+      body: "Orders, customers and stock in real time."  # texto curto do slide
+
+pt:                                     # textos em Português
+  name: "Dashboard Admin Web de Ecommerce"  # nome do projeto
+  description: |-                       # descrição curta no card e no slide de abertura
     UM DASHBOARD ADMIN WEB ABRANGENTE PARA GESTÃO DE OPERAÇÕES DE ECOMMERCE, CONSTRUÍDO COM FLUTTER PARA WEB.
 
-en:
-  name: "Ecommerce Web Admin Dashboard"
-  description: |-
+en:                                     # textos em Inglês
+  name: "Ecommerce Web Admin Dashboard"  # nome do projeto
+  description: |-                       # descrição curta no card e no slide de abertura
     A COMPREHENSIVE WEB ADMIN DASHBOARD FOR MANAGING ECOMMERCE OPERATIONS, BUILT WITH FLUTTER FOR WEB.
+
+
