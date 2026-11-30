@@ -32,13 +32,13 @@ gallery:                                # lista de imagens do projeto
 scenes:                                 # slides extra; ORDEM da lista = ordem dos slides
   - image: "imgs/comunidade.jpg"        # imagem da cena
     pt:                                 # textos em Português
-      eyebrow: "Comunidade"
+      eyebrow: "Velocidade"
       title: "Feito para speedcubers"
-      body: "O cubo junta gente de todas as idades. O CFOP Trainer nasceu para ajudar cada um a evoluir, algoritmo a algoritmo."
+      body: "Para speedcubers de nível intermédio a avançado: treinar CFOP, reduzir tempos e quebrar os próprios recordes."
     en:                                 # textos em Inglês
-      eyebrow: "Community"
+      eyebrow: "Speed"
       title: "Made for speedcubers"
-      body: "The cube brings people of all ages together. CFOP Trainer was built to help everyone improve, one algorithm at a time."
+      body: "For intermediate to advanced speedcubers: train CFOP, cut your times and break your own records."
 
   - video: "https://www.youtube.com/watch?v=bJEPzje5Umg"  # vídeo do slide de abertura (.mp4, URL ou YouTube)
     # poster: "imgs/cfoptrainer.png"
@@ -61,5 +61,6 @@ en:                                     # textos em Inglês
   name: "CFOP Trainer"                  # nome do projeto
   description: |-                       # descrição curta no card e no slide de abertura
     CFOP TRAINER, A TOOL TO HELP YOU LEARN AND TRAIN CFOP.
+
 
 
