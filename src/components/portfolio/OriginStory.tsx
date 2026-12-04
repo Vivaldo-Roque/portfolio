@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { GraduationCap, Briefcase, Award, Sparkles } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { GraduationCap, Briefcase, Award, Sparkles, ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import {
   ACADEMIC_TIMELINE,
@@ -15,6 +16,8 @@ type Item = {
   title: string;
   place?: string;
   body: string;
+  projectId?: string;
+  linkLabel?: string;
 };
 
 function Timeline({ items }: { items: Item[] }) {
@@ -47,6 +50,16 @@ function Timeline({ items }: { items: Item[] }) {
                 </p>
               )}
               <p className="mt-3 text-muted-foreground">{it.body}</p>
+              {it.projectId && (
+                <Link
+                  to="/projects/$projectId"
+                  params={{ projectId: it.projectId }}
+                  className="font-mono-code mt-4 inline-flex items-center gap-1.5 rounded-xl border border-input bg-surface/60 px-3.5 py-1.5 text-xs uppercase tracking-widest text-foreground transition hover:border-moss/60 hover:bg-moss/10 hover:text-moss"
+                >
+                  {it.linkLabel || "Ver projeto"}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
             </div>
           </motion.li>
         ))}
@@ -65,6 +78,8 @@ export default function OriginStory() {
       title: t(c.titleKey),
       place: t(c.placeKey),
       body: t(c.bodyKey),
+      projectId: c.projectId,
+      linkLabel: c.linkLabelKey ? t(c.linkLabelKey) : undefined,
     }));
 
   const academic = resolveItems(ACADEMIC_TIMELINE);

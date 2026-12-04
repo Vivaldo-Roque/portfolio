@@ -40,7 +40,6 @@ const BASE = import.meta.env.BASE_URL;
 export const PRELOAD_IMAGES = [
   `${BASE}img/header.jpg`,
   `${BASE}img/works/cfoptrainer.png`,
-  `${BASE}img/works/vivacubesolver.jpg`,
   `${BASE}img/works/bancoviva.png`,
   `${BASE}img/works/flutter_web_ecommerce_1.png`,
 ] as const;

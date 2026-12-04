@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <text
+    x="32"
+    y="34"
+    text-anchor="middle"
+    dominant-baseline="central"
+    textLength="64"
+    lengthAdjust="spacingAndGlyphs"
+    font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    font-weight="900"
+    font-size="34"
+    letter-spacing="-1.5"
+  >
+    <tspan fill="#2FBF71">&lt;</tspan><tspan fill="#FFFFFF">VR</tspan><tspan fill="#2FBF71">/&gt;</tspan>
+  </text>
+</svg>

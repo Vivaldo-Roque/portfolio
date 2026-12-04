@@ -1,5 +1,5 @@
 ﻿# =============================================================================
-# 05 · ECOMMERCE WEB ADMIN DASHBOARD
+# 05 · ECOMMERCE WEB ADMIN DASHBOARD (KISS MULUTA)
 # =============================================================================
 
 id: ecommerce_web_admin                 # ID único; usado no URL /projects/<id>
@@ -9,41 +9,91 @@ tier: field                             # "field" (aplicado no terreno) ou "lab"
 year: "2024"                            # ano do projeto
 
 tags:                                   # lista de tecnologias (chips + filtros)
-  - Flutter
+  - Flutter Web
+  - WebAssembly (Wasm)
   - Dart
   - GetX
-  - Firebase Authentication
-  - Firebase Firestore
+  - Firebase Auth
+  - Cloud Firestore
+  - Cloud Functions
   - Firebase Hosting
 
 href: "https://github.com/Vivaldo-Roque/"  # link principal (GitHub ou loja)
 
-image: "imgs/flutter_web_ecommerce_1.png"  # capa/slide de abertura (caminho relativo, ex: imgs/capa.png)
+image: "imgs/dark_mode.png"             # capa/slide de abertura
 gallery:                                # lista de imagens do projeto
-  - "imgs/flutter_web_ecommerce_1.png"
-  - "imgs/flutter_web_ecommerce_2.png"
+  - "imgs/dark_mode.png"
+  - "imgs/light_mode.png"
+  - "imgs/orders.png"
+  - "imgs/login_screen.png"
 
-# Cenas do showcase (OPCIONAL): a ordem da lista = ordem dos slides.
-# Sem `scenes`, o showcase mostra apenas o slide de abertura.
-scenes:                                 # slides extra; ORDEM da lista = ordem dos slides
-  - image: "flutter_web_ecommerce_2.png"  # capa/slide de abertura (caminho relativo, ex: imgs/capa.png)
-    pt:                                 # textos em Português
-      eyebrow: "Operação"               # etiqueta pequena acima do título
-      title: "Tudo num só painel"       # título do slide
-      body: "Encomendas, clientes e stock em tempo real."  # texto curto do slide
-    en:                                 # textos em Inglês
-      eyebrow: "Operations"             # etiqueta pequena acima do título
-      title: "Everything in one panel"  # título do slide
-      body: "Orders, customers and stock in real time."  # texto curto do slide
+# Cenas do showcase: a ordem da lista = ordem dos slides (depois da abertura).
+scenes:
+  # 1 · imagem + texto (acesso & ecossistema)
+  - image: "imgs/login_screen.png"
+    layout: split
+    pt:
+      eyebrow: "Ecossistema Kiss Muluta"
+      title: "Backoffice ligado em tempo real ao App Mobile"
+      body: "Painel administrativo em Flutter Web compilado para WebAssembly (Wasm), partilhando o mesmo backend Firebase (Auth, Firestore, Storage e Cloud Functions) com a aplicação mobile."
+    en:
+      eyebrow: "Kiss Muluta Ecosystem"
+      title: "Backoffice synced in real time with the Mobile App"
+      body: "Admin panel built in Flutter Web compiled to WebAssembly (Wasm), sharing the same Firebase backend (Auth, Firestore, Storage, and Cloud Functions) with the mobile app."
+
+  # 2 · imagem + texto (design system & temas)
+  - image: "imgs/light_mode.png"
+    layout: split
+    pt:
+      eyebrow: "Design System"
+      title: "Light & Dark Mode ao estilo shadcn/ui"
+      body: "Suporte nativo e persistido para temas claro e escuro com transição suave, acompanhado por métricas de vendas, gráficos semanais e indicadores por estado de entrega e pagamento."
+    en:
+      eyebrow: "Design System"
+      title: "shadcn/ui-inspired Light & Dark Mode"
+      body: "Native, persisted light and dark theme support with smooth transitions, paired with sales metrics, weekly charts, and delivery/payment status breakdowns."
+
+  # 3 · só texto (engenharia, otimização & automação)
+  - pt:
+      eyebrow: "Performance & Automação"
+      title: "WebP automático, Wasm e notificações Push"
+      body: "Uploads de imagem são convertidos automaticamente para WebP (HD 1200px + Thumbnail 400px) com cache imutável. Na central de notificações, cada aviso criado dispara uma Cloud Function que envia push via FCM diretamente para os clientes no App Mobile."
+    en:
+      eyebrow: "Performance & Automation"
+      title: "Automatic WebP, Wasm & real-time Push"
+      body: "Image uploads are automatically converted to WebP (1200px HD + 400px Thumbnail) with immutable caching. Creating a notice in the notification center triggers a Cloud Function that delivers FCM push notifications straight to Mobile App customers."
+
+  # 4 · imagem + texto (operação & gestão)
+  - image: "imgs/orders.png"
+    layout: split
+    pt:
+      eyebrow: "Operação"
+      title: "Pedidos, catálogo e relatórios em PDF"
+      body: "Gestão completa de encomendas, produtos simples e variáveis, categorias, marcas, banners, clientes e avaliações — com exportação de relatórios e faturas em PDF."
+    en:
+      eyebrow: "Operations"
+      title: "Orders, catalog & PDF reports"
+      body: "End-to-end management of orders, simple and variable products, categories, brands, banners, customers, and reviews — complete with PDF invoice and report exports."
+
+  # 5 · vídeo grande (demo)
+  - video: "videos/ecommerce_dashboard.mp4"
+    poster: "imgs/dark_mode.png"
+    layout: full
+    pt:
+      eyebrow: "Demo"
+      title: "Dashboard em ação"
+      body: "Navegação pelo painel administrativo da Kiss Muluta rodando em Flutter Web (Wasm)."
+    en:
+      eyebrow: "Demo"
+      title: "Dashboard in action"
+      body: "Walkthrough of the Kiss Muluta admin dashboard running on Flutter Web (Wasm)."
 
 pt:                                     # textos em Português
-  name: "Dashboard Admin Web de Ecommerce"  # nome do projeto
-  description: |-                       # descrição curta no card e no slide de abertura
-    UM DASHBOARD ADMIN WEB ABRANGENTE PARA GESTÃO DE OPERAÇÕES DE ECOMMERCE, CONSTRUÍDO COM FLUTTER PARA WEB.
+  name: "Kiss Muluta — Painel Admin Web"
+  description: |-
+    PAINEL ADMINISTRATIVO WEB EM FLUTTER WEB (WASM) + FIREBASE PARA GESTÃO COMPLETA DO ECOSSISTEMA DE E-COMMERCE KISS MULUTA — COM DESIGN SYSTEM LIGHT/DARK, OTIMIZAÇÃO WEBP, RELATÓRIOS EM PDF E NOTIFICAÇÕES PUSH EM TEMPO REAL.
 
 en:                                     # textos em Inglês
-  name: "Ecommerce Web Admin Dashboard"  # nome do projeto
-  description: |-                       # descrição curta no card e no slide de abertura
-    A COMPREHENSIVE WEB ADMIN DASHBOARD FOR MANAGING ECOMMERCE OPERATIONS, BUILT WITH FLUTTER FOR WEB.
-
-
+  name: "Kiss Muluta — Web Admin Dashboard"
+  description: |-
+    WEB ADMIN DASHBOARD BUILT WITH FLUTTER WEB (WASM) + FIREBASE FOR FULL MANAGEMENT OF THE KISS MULUTA E-COMMERCE ECOSYSTEM — FEATURING A LIGHT/DARK DESIGN SYSTEM, WEBP OPTIMIZATION, PDF REPORTS, AND REAL-TIME PUSH NOTIFICATIONS.

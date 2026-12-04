@@ -1,5 +1,5 @@
 ﻿# =============================================================================
-# 04 · ECOMMERCE MOBILE APP
+# 04 · ECOMMERCE MOBILE APP (KISS MULUTA)
 # =============================================================================
 
 id: ecommerce_mobile                    # ID único; usado no URL /projects/<id>
@@ -12,24 +12,130 @@ tags:                                   # lista de tecnologias (chips + filtros)
   - Flutter
   - Dart
   - GetX
-  - Firebase Authentication
-  - Firebase Firestore
-  - Firebase Hosting
+  - Firebase Auth
+  - Google Sign-In
+  - Cloud Firestore
+  - Firebase Storage
+  - FCM Push
+  - App Check
+  - PDF
 
 href: "https://github.com/Vivaldo-Roque/"  # link principal (GitHub ou loja)
 
-image: "imgs/flutter_ecommerce_1.png"   # capa/slide de abertura (caminho relativo, ex: imgs/capa.png)
+image: "imgs/flutter_ecommerce_1.jpg"   # capa/slide de abertura
 gallery:                                # lista de imagens do projeto
-  - "imgs/flutter_ecommerce_1.png"
   - "imgs/flutter_ecommerce_1.jpg"
+  - "imgs/home_top.jpg"
+  - "imgs/store_top.jpg"
+  - "imgs/products.jpg"
+  - "imgs/cart.jpg"
+  - "imgs/orders.jpg"
+  - "imgs/settings.jpg"
+  - "imgs/login.jpg"
+
+# Cenas do showcase: a ordem da lista = ordem dos slides (depois da abertura).
+scenes:
+  # 1 · imagem + texto (autenticação & segurança)
+  - image: "imgs/login.jpg"
+    layout: split
+    pt:
+      eyebrow: "Autenticação & Segurança"
+      title: "Onboarding, Google Sign-In e App Check"
+      body: "Fluxo completo de onboarding, registo, login com e-mail/senha, autenticação via Google Sign-In e recuperação de palavra-passe — protegido com Firebase App Check."
+    en:
+      eyebrow: "Auth & Security"
+      title: "Onboarding, Google Sign-In & App Check"
+      body: "Complete onboarding, registration, email/password login, Google Sign-In, and password recovery — protected with Firebase App Check."
+
+  # 2 · imagem + texto (home & descoberta)
+  - image: "imgs/home_top.jpg"
+    layout: split
+    pt:
+      eyebrow: "Descoberta"
+      title: "Banners, categorias e pesquisa rápida"
+      body: "Ecrã inicial dinâmico com carrossel de banners, categorias em destaque e pesquisa de produtos sincronizados em tempo real com o painel administrativo Web."
+    en:
+      eyebrow: "Discovery"
+      title: "Banners, categories & fast search"
+      body: "Dynamic home screen with carousel banners, featured categories, and product search synced in real time with the Web admin panel."
+
+  # 3 · imagem + texto (loja & catálogo)
+  - image: "imgs/store_top.jpg"
+    layout: split
+    pt:
+      eyebrow: "Catálogo"
+      title: "Loja por marcas, subcategorias e cache fluida"
+      body: "Exploração por marcas e subcategorias com cache de imagens (cached_network_image), loaders animados em Shimmer e Lottie e verificação de conectividade."
+    en:
+      eyebrow: "Catalog"
+      title: "Brands, subcategories & smooth caching"
+      body: "Browse by brands and subcategories with image caching (cached_network_image), animated Shimmer and Lottie loaders, and connectivity checks."
+
+  # 4 · só texto (ecossistema em tempo real)
+  - pt:
+      eyebrow: "Ecossistema Kiss Muluta"
+      title: "Um único backend Firebase para Mobile e Web"
+      body: "Construído em Flutter com gestão de estado GetX, o app mobile comunica em tempo real com o painel administrativo Web via Cloud Firestore e Cloud Functions — entregando atualizações de catálogo e notificações push (FCM) diretamente ao cliente."
+    en:
+      eyebrow: "Kiss Muluta Ecosystem"
+      title: "One shared Firebase backend for Mobile & Web"
+      body: "Built in Flutter with GetX state management, the mobile app communicates in real time with the Web admin panel via Cloud Firestore and Cloud Functions — delivering instant catalog updates and FCM push notifications straight to customers."
+
+  # 5 · imagem + texto (carrinho & checkout)
+  - image: "imgs/cart.jpg"
+    layout: split
+    pt:
+      eyebrow: "Compra & Fidelização"
+      title: "Carrinho, Wishlist e Checkout completo"
+      body: "Suporte a produtos simples e variáveis, lista de desejos, carrinho persistido e processo de checkout com gestão de moradas de entrega."
+    en:
+      eyebrow: "Shopping & Retention"
+      title: "Cart, Wishlist & full Checkout"
+      body: "Support for simple and variable products, wishlist, persistent shopping cart, and full checkout with delivery address management."
+
+  # 6 · imagem + texto (pedidos & faturas)
+  - image: "imgs/orders.jpg"
+    layout: split
+    pt:
+      eyebrow: "Pedidos & Documentos"
+      title: "Acompanhamento de encomendas e faturas em PDF"
+      body: "Histórico e estado dos pedidos em tempo real, sistema de avaliações e ratings de produtos e geração/visualização de faturas em PDF diretamente no dispositivo."
+    en:
+      eyebrow: "Orders & Documents"
+      title: "Order tracking & PDF invoices"
+      body: "Real-time order history and status tracking, product reviews and ratings, plus on-device PDF invoice generation and viewing."
+
+  # 7 · imagem + texto (perfil & definições)
+  - image: "imgs/settings.jpg"
+    layout: split
+    pt:
+      eyebrow: "Conta"
+      title: "Perfil, moradas e preferências"
+      body: "Área pessoal centralizada para gerir dados do perfil, moradas guardadas, notificações e definições da conta."
+    en:
+      eyebrow: "Account"
+      title: "Profile, addresses & preferences"
+      body: "Centralized personal area to manage profile details, saved addresses, notifications, and account settings."
+
+  # 8 · vídeo grande (demo)
+  - video: "videos/demo.mp4"
+    poster: "imgs/home_top.jpg"
+    layout: full
+    pt:
+      eyebrow: "Demo"
+      title: "App Kiss Muluta em ação"
+      body: "Navegação completa pelo aplicativo mobile de e-commerce em Flutter."
+    en:
+      eyebrow: "Demo"
+      title: "Kiss Muluta App in action"
+      body: "Full walkthrough of the Flutter e-commerce mobile application."
 
 pt:                                     # textos em Português
-  name: "App Mobile de Ecommerce"       # nome do projeto
-  description: |-                       # descrição curta no card e no slide de abertura
-    UMA APLICAÇÃO MOBILE DE ECOMMERCE COMPLETA CONSTRUÍDA COM FLUTTER, PROPORCIONANDO UMA EXPERIÊNCIA DE COMPRA PERFEITA PARA OS USUÁRIOS.
+  name: "Kiss Muluta — App Mobile"
+  description: |-
+    APLICAÇÃO MOBILE DE E-COMMERCE EM FLUTTER + GETX + FIREBASE PARA A LOJA KISS MULUTA — COM AUTENTICAÇÃO GOOGLE, CATÁLOGO EM TEMPO REAL, CARRINHO, WISHLIST, NOTIFICAÇÕES PUSH (FCM) E FATURAS EM PDF.
 
 en:                                     # textos em Inglês
-  name: "Ecommerce Mobile App"          # nome do projeto
-  description: |-                       # descrição curta no card e no slide de abertura
-    A FULL-FEATURED ECOMMERCE MOBILE APPLICATION BUILT WITH FLUTTER, PROVIDING A SEAMLESS SHOPPING EXPERIENCE FOR USERS.
-
+  name: "Kiss Muluta — Mobile App"
+  description: |-
+    E-COMMERCE MOBILE APPLICATION BUILT WITH FLUTTER + GETX + FIREBASE FOR THE KISS MULUTA STORE — FEATURING GOOGLE SIGN-IN, REAL-TIME CATALOG, CART, WISHLIST, FCM PUSH NOTIFICATIONS, AND PDF INVOICES.

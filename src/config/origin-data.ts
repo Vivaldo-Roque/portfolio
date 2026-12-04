@@ -16,6 +16,8 @@ export type TimelineItemConfig = {
   titleKey: string;
   placeKey: string;
   bodyKey: string;
+  projectId?: string;
+  linkLabelKey?: string;
 };
 
 export const ACADEMIC_TIMELINE: TimelineItemConfig[] = [
@@ -53,22 +55,20 @@ export const ACADEMIC_TIMELINE: TimelineItemConfig[] = [
 
 export const EXPERIENCE_TIMELINE: TimelineItemConfig[] = [
   {
-    periodKey: "origin_period_piscine",
+    periodKey: "experience_0_period",
     titleKey: "experience_0_title",
     placeKey: "experience_0_place",
     bodyKey: "experience_0_body",
+    projectId: "cfop_trainer",
+    linkLabelKey: "experience_view_project",
   },
   {
-    periodKey: "origin_period_present",
+    periodKey: "experience_1_period",
     titleKey: "experience_1_title",
     placeKey: "experience_1_place",
     bodyKey: "experience_1_body",
-  },
-  {
-    periodKey: "origin_period_ongoing",
-    titleKey: "experience_2_title",
-    placeKey: "experience_2_place",
-    bodyKey: "experience_2_body",
+    projectId: "cftv_hikvision",
+    linkLabelKey: "experience_view_project",
   },
 ];
 

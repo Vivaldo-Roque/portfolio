@@ -57,7 +57,6 @@ export const SKILLS: SkillMeta[] = [
     tier: "field",
     domain: "Web",
     relatedProjects: [
-      { id: "vivacubesolver", nameKey: "vivacubesolver_title" },
       { id: "banco_viva", nameKey: "banco_viva_title" },
     ],
   },
@@ -77,7 +76,6 @@ export const SKILLS: SkillMeta[] = [
     domain: "Mobile",
     relatedProjects: [
       { id: "iska_minhas_notas", nameKey: "iska_minhas_notas_title" },
-      { id: "vivacubesolver", nameKey: "vivacubesolver_title" },
     ],
   },
   {

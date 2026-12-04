@@ -7,7 +7,10 @@ import {
   Maximize2,
   Pause,
   Play,
+  RotateCw,
   X,
+  ZoomIn,
+  ZoomOut,
   Smartphone,
   Monitor,
   Film,
@@ -85,13 +88,16 @@ function MediaView({
   alt,
   interactive,
   className,
+  rotation = 0,
 }: {
   media: Media;
   alt: string;
   /** true inside the lightbox: full controls, sound, no autoplay loop */
   interactive?: boolean;
   className?: string;
+  rotation?: number;
 }) {
+  const rotateStyle = rotation ? { transform: `rotate(${rotation}deg)` } : undefined;
   if (media.video) {
     const yt = youtubeEmbed(media.video);
     if (yt) {
@@ -111,6 +117,7 @@ function MediaView({
         src={media.video}
         poster={media.poster || media.image}
         className={className}
+        style={rotateStyle}
         playsInline
         {...(interactive
           ? { controls: true, autoPlay: true }
@@ -118,36 +125,166 @@ function MediaView({
       />
     );
   }
-  return <img src={media.image} alt={alt} loading="eager" className={className} />;
+  return <img src={media.image} alt={alt} loading="eager" className={className} style={rotateStyle} />;
 }
 
 function Lightbox({ media, alt, onClose }: { media: Media; alt: string; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const [rotation, setRotation] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
+  const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
 
   const isEmbed = !!media.video && !!youtubeEmbed(media.video);
+
+  const clampZoom = (z: number) => Math.min(4, Math.max(1, Math.round(z * 100) / 100));
+
+  const updateZoom = (next: number) => {
+    const clamped = clampZoom(next);
+    setZoom(clamped);
+    if (clamped <= 1) setPan({ x: 0, y: 0 });
+  };
+
+  const resetView = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (isEmbed) return;
+      if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        setZoom((z) => clampZoom(z + 0.25));
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        setZoom((z) => {
+          const next = clampZoom(z - 0.25);
+          if (next <= 1) setPan({ x: 0, y: 0 });
+          return next;
+        });
+      } else if (e.key === "0") {
+        e.preventDefault();
+        setZoom(1);
+        setPan({ x: 0, y: 0 });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, isEmbed]);
+
+  const handleWheel = (e: React.WheelEvent) => {
+    if (isEmbed) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.2 : -0.2;
+    updateZoom(zoom + delta);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (isEmbed || zoom <= 1) return;
+    // Allow interacting with native video controls bar at the bottom
+    if ((e.target as HTMLElement).tagName === "VIDEO") {
+      const rect = (e.target as HTMLElement).getBoundingClientRect();
+      if (e.clientY > rect.bottom - 52) return;
+    }
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+    dragStartRef.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!dragging || !dragStartRef.current) return;
+    setPan({
+      x: dragStartRef.current.panX + (e.clientX - dragStartRef.current.x),
+      y: dragStartRef.current.panY + (e.clientY - dragStartRef.current.y),
+    });
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (!dragging) return;
+    setDragging(false);
+    dragStartRef.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm sm:p-10"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-black/90 p-4 backdrop-blur-sm sm:p-10"
       onClick={onClose}
+      onWheel={handleWheel}
       role="dialog"
       aria-modal="true"
       aria-label={alt}
     >
-      <button
-        onClick={onClose}
-        aria-label="Close"
-        className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-input bg-black/80 text-white transition hover:border-moss hover:text-moss"
-      >
-        <X className="h-4 w-4" />
-      </button>
+      <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
+        {!isEmbed && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                updateZoom(zoom - 0.25);
+              }}
+              disabled={zoom <= 1}
+              aria-label="Zoom out"
+              title="Zoom out (-)"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-input bg-black/80 text-white transition hover:border-moss hover:text-moss disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ZoomOut className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                resetView();
+              }}
+              aria-label="Reset zoom"
+              title="Reset zoom (0)"
+              className="font-mono-code flex h-10 min-w-[3.5rem] items-center justify-center rounded-full border border-input bg-black/80 px-3 text-xs text-white transition hover:border-moss hover:text-moss"
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                updateZoom(zoom + 0.25);
+              }}
+              disabled={zoom >= 4}
+              aria-label="Zoom in"
+              title="Zoom in (+)"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-input bg-black/80 text-white transition hover:border-moss hover:text-moss disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ZoomIn className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setRotation((r) => (r + 90) % 360);
+              }}
+              aria-label="Rodar 90°"
+              title="Rodar 90°"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-input bg-black/80 text-white transition hover:border-moss hover:text-moss"
+            >
+              <RotateCw className="h-4 w-4" />
+            </button>
+          </>
+        )}
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-input bg-black/80 text-white transition hover:border-moss hover:text-moss"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
       <motion.div
         initial={{ scale: 0.96 }}
         animate={{ scale: 1 }}
@@ -155,16 +292,38 @@ function Lightbox({ media, alt, onClose }: { media: Media; alt: string; onClose:
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-full max-w-full items-center justify-center"
       >
-        <MediaView
-          media={media}
-          alt={alt}
-          interactive
-          className={
-            isEmbed
-              ? "aspect-video w-[min(92vw,1100px)] rounded-xl border border-border bg-black"
-              : "max-h-[88vh] max-w-[94vw] rounded-xl border border-border bg-black object-contain"
+        <div
+          onDoubleClick={
+            !isEmbed && !media.video
+              ? (e) => {
+                  e.stopPropagation();
+                  updateZoom(zoom > 1 ? 1 : 2);
+                }
+              : undefined
           }
-        />
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          style={{
+            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+            transition: dragging ? "none" : "transform 180ms ease-out",
+            cursor: !isEmbed && zoom > 1 ? (dragging ? "grabbing" : "grab") : undefined,
+          }}
+          className="flex max-h-full max-w-full select-none items-center justify-center"
+        >
+          <MediaView
+            media={media}
+            alt={alt}
+            interactive
+            rotation={rotation}
+            className={
+              isEmbed
+                ? "aspect-video w-[min(92vw,1100px)] rounded-xl border border-border bg-black"
+                : "max-h-[82vh] max-w-[82vw] rounded-xl border border-border bg-black object-contain transition-transform duration-300"
+            }
+          />
+        </div>
       </motion.div>
     </motion.div>
   );
@@ -192,6 +351,8 @@ function FramedProjectVisual({
   wide?: boolean;
 }) {
   const isVideo = !!media.video;
+  const isEmbed = isVideo && !!youtubeEmbed(media.video!);
+  const [rotation, setRotation] = useState(0);
   return (
     <div className={`relative mx-auto w-full ${wide ? "max-w-4xl" : "max-w-xl"}`}>
       <div className="overflow-hidden rounded-2xl border border-input bg-surface/95 shadow-[0_25px_70px_rgba(0,0,0,0.75)] backdrop-blur-md">
@@ -204,18 +365,31 @@ function FramedProjectVisual({
               {caption || alt}
             </span>
           </div>
-          {badge && (
-            <span className="font-mono-code inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-0.5 text-[9px] uppercase tracking-widest text-foreground/80">
-              {isVideo ? (
-                <Film className="h-3 w-3 text-moss" />
-              ) : isMobile ? (
-                <Smartphone className="h-3 w-3 text-moss" />
-              ) : (
-                <Monitor className="h-3 w-3 text-moss" />
-              )}
-              {badge}
-            </span>
-          )}
+          <div className="flex shrink-0 items-center gap-2">
+            {!isEmbed && (
+              <button
+                type="button"
+                onClick={() => setRotation((r) => (r + 90) % 360)}
+                aria-label="Rodar 90°"
+                title="Rodar 90°"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border bg-surface text-foreground/80 transition hover:border-moss hover:text-moss"
+              >
+                <RotateCw className="h-3 w-3" />
+              </button>
+            )}
+            {badge && (
+              <span className="font-mono-code inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-0.5 text-[9px] uppercase tracking-widest text-foreground/80">
+                {isVideo ? (
+                  <Film className="h-3 w-3 text-moss" />
+                ) : isMobile ? (
+                  <Smartphone className="h-3 w-3 text-moss" />
+                ) : (
+                  <Monitor className="h-3 w-3 text-moss" />
+                )}
+                {badge}
+              </span>
+            )}
+          </div>
         </div>
 
         <button
@@ -228,7 +402,8 @@ function FramedProjectVisual({
           <MediaView
             media={media}
             alt={alt}
-            className="pointer-events-none relative z-10 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.02]"
+            rotation={rotation}
+            className="pointer-events-none relative z-10 h-full w-full object-contain transition-transform duration-500"
           />
           <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
           <span className="font-mono-code absolute bottom-3 right-3 z-30 inline-flex items-center gap-1.5 rounded-full border border-input bg-black/80 px-3 py-1.5 text-[10px] uppercase tracking-widest text-white opacity-80 backdrop-blur-md transition group-hover:border-moss group-hover:text-moss group-hover:opacity-100">

@@ -59,18 +59,17 @@ academic_4_title: "Aceleração"
 academic_4_place: "42 Luanda — Software Engineering Program"
 academic_4_body: |-
   Após a Piscine, fui aprovado como Cadete, concluí o Common Core e sigo agora como Transcender na fase avançada (42 Advanced). Sem professores, sem aulas — apenas peer-learning, projetos exigentes em C, sistemas e arquitetura.
-experience_0_title: "Mergulho Profundo"
-experience_0_place: "42 Luanda Piscine"
+experience_view_project: "Ver projeto & galeria"
+experience_0_period: "3 anos · Produto Próprio"
+experience_0_title: "CFOP Trainer — Desenvolvedor Mobile & Produto"
+experience_0_place: "Google Play Store · Projeto Independente"
 experience_0_body: |-
-  Um mês de imersão total: dormir pouco, codar muito, defender o trabalho diante de pares. Aprendi a colaborar sob pressão, ler código alheio e a entregar mesmo quando o problema parece intransponível.
-experience_1_title: "Construindo em Aberto"
-experience_1_place: "Projetos pessoais & open-source"
+  Desenvolvimento de ponta a ponta de uma aplicação mobile para speedcubers ao longo de 3 anos. Criei e geri a conta de desenvolvedor na Google Play Store, publiquei atualizações contínuas, analisei críticas e feedback real dos utilizadores e evoluí o produto de forma iterativa com foco em desempenho e experiência de uso.
+experience_1_period: "2026 · Freelancer / Autônomo"
+experience_1_title: "Instalação & Configuração de Sistema CFTV (10 Câmeras IP PoE)"
+experience_1_place: "Infraestrutura de Redes & Videovigilância · Hikvision"
 experience_1_body: |-
-  Construo continuamente em Flutter, Django e Python — apps móveis, dashboards e ferramentas que resolvem problemas reais à minha volta, em Luanda e além. Cada repositório é um capítulo desta floresta.
-experience_2_title: "Freelance & Colaborações"
-experience_2_place: "Remoto · Angola"
-experience_2_body: |-
-  Disponível para colaborações em produto, mobile e web. Trabalho com equipas pequenas que valorizam código limpo, comunicação honesta e entregas consistentes.
+  Implementação completa de um circuito fechado de 10 câmeras IP com tecnologia PoE distribuídas em dois pavimentos (rés-do-chão e 1.º andar). Realizei crimpagem RJ45, testes com testador de cabos e diagnóstico avançado com multímetro em cada condutor do par trançado para identificar e substituir cabos defeituosos no 1.º andar, culminando na configuração do NVR Hikvision para gravações e acesso remoto via Hik-Connect.
 certifications_0_title: "HarvardX: CS50's Introduction to Computer Science"
 certifications_0_place: "HarvardX · edX.org"
 certifications_0_body: |-

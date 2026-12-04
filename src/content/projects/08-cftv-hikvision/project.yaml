@@ -1,0 +1,93 @@
+# =============================================================================
+# 08 · SISTEMA CFTV HIKVISION (12 CÂMERAS IP PoE)
+# =============================================================================
+
+id: cftv_hikvision
+order: 8
+category: Web
+tier: field
+year: "2026"
+
+tags:
+  - CFTV / CCTV
+  - Câmeras IP
+  - PoE
+  - Hikvision NVR
+  - Hik-Connect
+  - Cabeamento RJ45
+  - Multímetro
+
+image: "imgs/nvr-hikvision.webp"
+gallery:
+  - "imgs/nvr-hikvision.webp"
+  - "imgs/ds-7616nxi-k2-16p.png"
+  - "imgs/ds-2cd1121g0-i.png"
+  - "imgs/ds-2cd1027g3-liu.png"
+  - "imgs/cabling-rj45.webp"
+
+scenes:
+  - image: "imgs/ds-2cd1121g0-i.png"
+    layout: split
+    pt:
+      eyebrow: "Equipamento · Interior (10x)"
+      title: "Hikvision DS-2CD1121G0-I (Dome 2MP PoE)"
+      body: "10 câmeras IP Dome de 2MP instaladas na parte interna em dois pavimentos, com alimentação PoE (dados e energia num único cabo de rede), visão noturna infravermelha (IR) e proteção IP67 / IK10."
+    en:
+      eyebrow: "Hardware · Indoor (10×)"
+      title: "Hikvision DS-2CD1121G0-I (2MP PoE Dome)"
+      body: "10 × 2MP Dome IP cameras installed indoors across two floors with PoE (data and power over a single Ethernet cable), infrared night vision (IR), and IP67 / IK10 protection."
+
+  - image: "imgs/ds-2cd1027g3-liu.png"
+    layout: split
+    pt:
+      eyebrow: "Equipamento · Exterior (2x)"
+      title: "Hikvision DS-2CD1027G3-LIU (Bullet 2MP ColorVu)"
+      body: "2 câmeras IP Bullet de 2MP instaladas na área externa com tecnologia ColorVu / Smart Hybrid Light para imagem nítida à noite, microfone integrado e resistência a intempéries (IP67)."
+    en:
+      eyebrow: "Hardware · Outdoor (2×)"
+      title: "Hikvision DS-2CD1027G3-LIU (2MP ColorVu Bullet)"
+      body: "2 × 2MP Bullet IP cameras installed outdoors featuring ColorVu / Smart Hybrid Light for clear night imaging, built-in microphone, and weather-resistant IP67 housing."
+
+  - image: "imgs/ds-7616nxi-k2-16p.png"
+    layout: split
+    pt:
+      eyebrow: "Equipamento · NVR"
+      title: "Hikvision DS-7616NXI-K2/16P (16 Canais PoE)"
+      body: "Gravador de vídeo em rede AcuSense de 16 canais com 16 portas PoE integradas, suporte a gravação em alta definição e gestão centralizada com acesso remoto via Hik-Connect."
+    en:
+      eyebrow: "Hardware · NVR"
+      title: "Hikvision DS-7616NXI-K2/16P (16-Ch PoE)"
+      body: "16-channel AcuSense Network Video Recorder with 16 built-in PoE ports, high-definition recording support, and centralized management with Hik-Connect remote access."
+
+  - image: "imgs/cabling-rj45.webp"
+    layout: split
+    pt:
+      eyebrow: "Diagnóstico em Campo"
+      title: "Cabeamento PoE, UDA & Multímetro"
+      body: "No rés-do-chão os cabos existentes funcionaram de imediato, mas no 1.º andar as falhas persistiram mesmo após nova crimpagem RJ45 e teste com testador de cabos. Com o multímetro, verifiquei a continuidade individual de cada condutor do par trançado, confirmando a necessidade de substituir os cabos — utilizando cabos e conectores UDA (adquiridos em lojas oficiais Hikvision) para garantir dados e alimentação PoE estáveis."
+    en:
+      eyebrow: "Field Diagnostics"
+      title: "PoE Cabling, UDA & Multimeter Testing"
+      body: "Ground-floor cabling worked right away, but 1st-floor runs kept failing even after RJ45 recrimping and cable tester checks. Using a multimeter to test continuity on every conductor in the twisted pair confirmed damaged runs, which were replaced with UDA cables and RJ45 connectors (sourced from Hikvision stores) to deliver reliable PoE power and data."
+
+  - video: "videos/cftv-install-2.mp4"
+    poster: "imgs/nvr-hikvision.webp"
+    layout: full
+    pt:
+      eyebrow: "Entrega Final"
+      title: "NVR Hikvision & Acesso Remoto Hik-Connect"
+      body: "Sistema completo validado no NVR Hikvision (no vídeo estão visíveis as 10 câmeras internas; somam-se ainda as 2 externas ColorVu), com gravação configurada e monitoramento remoto operacional via Hik-Connect."
+    en:
+      eyebrow: "Final Delivery"
+      title: "Hikvision NVR & Hik-Connect Remote Access"
+      body: "Full system verified on the Hikvision NVR (the video shows the 10 indoor cameras, alongside the 2 outdoor ColorVu units), with recording schedules configured and live remote monitoring enabled via Hik-Connect."
+
+pt:
+  name: "Sistema CFTV — 12 Câmeras IP PoE"
+  description: |-
+    INSTALAÇÃO E CONFIGURAÇÃO DE CIRCUITO FECHADO DE 12 CÂMERAS IP PoE (10 INTERNAS + 2 EXTERNAS COLORVU) EM DOIS PAVIMENTOS, COM DIAGNÓSTICO DE CABEAMENTO, NVR HIKVISION 16 CANAIS E ACESSO REMOTO VIA HIK-CONNECT.
+
+en:
+  name: "CCTV System — 12 PoE IP Cameras"
+  description: |-
+    FULL INSTALLATION AND CONFIGURATION OF A 12-CAMERA PoE IP SURVEILLANCE SYSTEM (10 INDOOR + 2 OUTDOOR COLORVU) ACROSS TWO FLOORS, INCLUDING CABLING DIAGNOSTICS, 16-CH HIKVISION NVR, AND HIK-CONNECT REMOTE ACCESS.

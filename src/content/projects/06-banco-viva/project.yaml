@@ -23,14 +23,8 @@ gallery:                                # lista de imagens do projeto
 
 # Cenas: ordem da lista = ordem dos slides (depois da abertura).
 scenes:                                 # slides extra; ORDEM da lista = ordem dos slides
-  # 1 · vídeo grande
-  - video: "videos/demo.mp4"            # vídeo do slide de abertura (.mp4, URL ou YouTube)
-    poster: "imgs/bancoviva.png"        # imagem mostrada antes do play (opcional)
-    layout: full                        # "split" (texto ao lado) ou "full" (media grande)
-    pt: { eyebrow: "Demo", title: "Em ação", body: "Criar, ler, atualizar e apagar contas." }  # textos em Português
-    en: { eyebrow: "Demo", title: "In action", body: "Create, read, update and delete accounts." }  # textos em Inglês
 
-  # 2 · só texto
+  # 1 · só texto
   - pt:                                 # textos em Português
       eyebrow: "Aprendizagem"           # etiqueta pequena acima do título
       title: "Um banco para aprender Django"  # título do slide
@@ -39,6 +33,13 @@ scenes:                                 # slides extra; ORDEM da lista = ordem d
       eyebrow: "Learning"               # etiqueta pequena acima do título
       title: "A bank to learn Django"   # título do slide
       body: "It simulates bank accounts with basic CRUD operations. Built as part of my learning journey."  # texto curto do slide
+  
+  # 2 · vídeo grande
+  - video: "videos/demo.mp4"            # vídeo do slide de abertura (.mp4, URL ou YouTube)
+    poster: "imgs/bancoviva.png"        # imagem mostrada antes do play (opcional)
+    layout: full                        # "split" (texto ao lado) ou "full" (media grande)
+    pt: { eyebrow: "Demo", title: "Em ação", body: "Criar, ler, atualizar e apagar contas." }  # textos em Português
+    en: { eyebrow: "Demo", title: "In action", body: "Create, read, update and delete accounts." }  # textos em Inglês
 
 pt:                                     # textos em Português
   name: "Banco Viva"                    # nome do projeto
