@@ -68,7 +68,7 @@ src/
 ### B. Como alterar Email, Telefone, Localização, Redes Sociais ou CV
 1. Abre **`src/config/profile.ts`**.
 2. Altera o valor no objeto `PROFILE` ou `SOCIAL_LINKS`.
-3. Para substituir o teu currículo em PDF, basta substituir os ficheiros em `public/cv/vivaldo_roque_cv_pt.pdf` e `public/cv/vivaldo_roque_cv_en.pdf`.
+3. Para atualizar os currículos em PDF, edita os ficheiros LaTeX em `src/content/cv/` (`vivaldo_roque_cv_pt.tex` e `vivaldo_roque_cv_en.tex`) e corre `npm run build:cv` para gerar os PDFs em `public/cv/`.
 
 ### C. Como adicionar ou editar uma Tecnologia (Skill)
 1. Abre **`src/config/skills-data.ts`** e adiciona o item na lista `SKILLS` (escolhe o `tier`: `"field"`, `"foundation"` ou `"explored"`).
@@ -94,6 +94,10 @@ src/
 - **Compilar para produção (testar se há erros):**
   ```bash
   npm run build
+  ```
+- **Compilar os currículos (`.tex` → `.pdf` em `public/cv/`):**
+  ```bash
+  npm run build:cv
   ```
 - **Formatar código automaticamente:**
   ```bash
