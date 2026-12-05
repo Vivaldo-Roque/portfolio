@@ -11,7 +11,7 @@ edu1_degree: "Programa intensivo de programação"
 edu1_period: "Jun 2025 - Nov 2026"
 edu2_name: "ISKA - Instituto Superior Kangonjo de Angola"
 edu2_degree: "Licenciatura, Engenharia de Computação"
-edu2_period: "Fev 2019 - Jul 2023"
+edu2_period: "Fev 2019 - 2026"
 edu2_note: "Licenciado em Engenharia Informática."
 edu3_name: "Escola Nº4073 - Padre Inácio Tambu"
 edu3_degree: "Ensino Geral, Ciências Biológicas e Físicas"
@@ -33,9 +33,7 @@ origin_period_ongoing: "Em curso"
 origin_period_present: "2023 – Presente"
 origin_period_piscine: "Jul – Ago 2023"
 academic_0_period: "2016 – 2018"
-academic_1_period: "2019 – 2023"
-academic_2_period: "2024"
-academic_3_period: "2024"
+academic_1_period: "2019 – 2026"
 certifications_0_period: "2024"
 certifications_1_period: "2024"
 academic_0_title: "O Brilho Inicial"
@@ -46,14 +44,6 @@ academic_1_title: "A Base"
 academic_1_place: "ISKA — Instituto Superior Kangonjo de Angola"
 academic_1_body: |-
   Licenciatura em Engenharia Informática. Quatro anos a transformar curiosidade em método: estruturas de dados, redes, bases de dados, e os primeiros projetos que realmente funcionavam fora do papel.
-academic_2_title: "A Perspetiva Global"
-academic_2_place: "HarvardX: CS50's Introduction to Computer Science · edX.org"
-academic_2_body: |-
-  Voltei aos fundamentos com a Harvard Online (HarvardX via edX.org). Consolidei o que era intuição em princípios sólidos — abstração, recursão, complexidade — e ganhei vocabulário para conversar com qualquer engenheiro do mundo.
-academic_3_title: "Conectando o Mundo"
-academic_3_place: "Cisco — CCNA Networking Academy"
-academic_3_body: |-
-  Introduction to Networks + Switching, Routing & Wireless Essentials. Aprendi a pensar em pacotes, sub-redes e topologias — o tecido invisível por trás de toda aplicação web.
 academic_4_period: "Jun 2025 – Presente"
 academic_4_title: "Aceleração"
 academic_4_place: "42 Luanda — Software Engineering Program"
@@ -70,6 +60,11 @@ experience_1_title: "Instalação & Configuração de Sistema CFTV (10 Câmeras 
 experience_1_place: "Infraestrutura de Redes & Videovigilância · Hikvision"
 experience_1_body: |-
   Implementação completa de um circuito fechado de 10 câmeras IP com tecnologia PoE distribuídas em dois pavimentos (rés-do-chão e 1.º andar). Realizei crimpagem RJ45, testes com testador de cabos e diagnóstico avançado com multímetro em cada condutor do par trançado para identificar e substituir cabos defeituosos no 1.º andar, culminando na configuração do NVR Hikvision para gravações e acesso remoto via Hik-Connect.
+experience_2_period: "2025 – 2026 · Projeto de Licenciatura"
+experience_2_title: "E-Commerce Mobile & Web Admin — Desenvolvedor Full-Stack Flutter"
+experience_2_place: "ISKA · Flutter, Dart & Firebase"
+experience_2_body: |-
+  Desenvolvimento de uma solução completa de comércio eletrónico como projeto final de licenciatura, aprovado e defendido perante júri académico no ISKA. Construí duas aplicações Flutter — uma app mobile (Android) para clientes e um painel web administrativo para gestão de produtos, encomendas e utilizadores — sincronizadas em tempo real com Firebase (Authentication, Firestore e Storage).
 certifications_0_title: "HarvardX: CS50's Introduction to Computer Science"
 certifications_0_place: "HarvardX · edX.org"
 certifications_0_body: |-
@@ -78,7 +73,3 @@ certifications_1_title: "CCNA — Networking Essentials"
 certifications_1_place: "Cisco Networking Academy"
 certifications_1_body: |-
   Introduction to Networks + Switching, Routing & Wireless Essentials. Base sólida em redes IP, modelos OSI/TCP-IP e configuração de equipamentos.
-certifications_2_title: "Mais a caminho…"
-certifications_2_place: "Aprendizagem contínua"
-certifications_2_body: |-
-  Estudo ativo em arquitetura de software, sistemas distribuídos e cloud. Novas certificações chegam ao longo do percurso.

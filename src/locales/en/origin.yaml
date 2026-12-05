@@ -11,7 +11,7 @@ edu1_degree: "Intensive coding program"
 edu1_period: "Jun 2025 - Nov 2026"
 edu2_name: "ISKA - Instituto Superior Kangonjo de Angola"
 edu2_degree: "Bachelor's Degree, Computer Engineering"
-edu2_period: "Feb 2019 - Jul 2023"
+edu2_period: "Feb 2019 - 2026"
 edu2_note: "Bachelor's degree in Computer Engineering completed."
 edu3_name: "School Nº4073 - Padre Inácio Tambu"
 edu3_degree: "General Education, Biological and Physical Sciences"
@@ -33,9 +33,7 @@ origin_period_ongoing: "Ongoing"
 origin_period_present: "2023 – Present"
 origin_period_piscine: "Jul – Aug 2023"
 academic_0_period: "2016 – 2018"
-academic_1_period: "2019 – 2023"
-academic_2_period: "2024"
-academic_3_period: "2024"
+academic_1_period: "2019 – 2026"
 certifications_0_period: "2024"
 certifications_1_period: "2024"
 academic_0_title: "The Spark"
@@ -46,14 +44,6 @@ academic_1_title: "The Foundation"
 academic_1_place: "ISKA — Instituto Superior Kangonjo de Angola"
 academic_1_body: |-
   Bachelor's Degree in Computer Engineering. Four years turning curiosity into method: data structures, networks, databases, and the first projects that actually worked off the paper.
-academic_2_title: "The Global Perspective"
-academic_2_place: "HarvardX: CS50's Introduction to Computer Science · edX.org"
-academic_2_body: |-
-  Returned to the basics with Harvard Online (HarvardX via edX.org). Consolidated intuition into solid principles — abstraction, recursion, complexity — and gained vocabulary to talk to any engineer in the world.
-academic_3_title: "Wiring the World"
-academic_3_place: "Cisco — CCNA Networking Academy"
-academic_3_body: |-
-  Introduction to Networks + Switching, Routing & Wireless Essentials. Learned to think in packets, subnets, and topologies — the invisible fabric behind every web application.
 academic_4_period: "Jun 2025 – Present"
 academic_4_title: "Level Up"
 academic_4_place: "42 Luanda — Software Engineering Program"
@@ -70,6 +60,11 @@ experience_1_title: "CCTV System Installation & Configuration (10 PoE IP Cameras
 experience_1_place: "Network Infrastructure & Video Surveillance · Hikvision"
 experience_1_body: |-
   Full deployment of a 10-camera PoE IP surveillance system across two floors (ground and 1st floor). Handled RJ45 crimping, cable testing, and conductor-level multimeter diagnostics on twisted-pair cabling to pinpoint and replace faulty runs on the upper floor, followed by Hikvision NVR recording setup and remote monitoring via Hik-Connect.
+experience_2_period: "2025 – 2026 · Bachelor's Thesis"
+experience_2_title: "Mobile & Web Admin E-Commerce — Full-Stack Flutter Developer"
+experience_2_place: "ISKA · Flutter, Dart & Firebase"
+experience_2_body: |-
+  Built an end-to-end e-commerce solution as my final degree project, successfully defended and approved before an academic jury at ISKA. Developed two Flutter applications — a mobile app (Android) for store customers and a web admin dashboard for managing products, orders, and users — backed by a shared real-time Firebase backend (Authentication, Firestore, and Storage).
 certifications_0_title: "HarvardX: CS50's Introduction to Computer Science"
 certifications_0_place: "HarvardX · edX.org"
 certifications_0_body: |-
@@ -78,7 +73,3 @@ certifications_1_title: "CCNA — Networking Essentials"
 certifications_1_place: "Cisco Networking Academy"
 certifications_1_body: |-
   Introduction to Networks + Switching, Routing & Wireless Essentials. Solid foundation in IP networks, OSI/TCP-IP models, and network equipment configuration.
-certifications_2_title: "More on the way…"
-certifications_2_place: "Continuous learning"
-certifications_2_body: |-
-  Active study in software architecture, distributed systems, and cloud. New certifications arrive along the way.
