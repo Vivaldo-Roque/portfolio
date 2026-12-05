@@ -41,19 +41,14 @@ type Anchor = {
   diamondScale: number;
 };
 
-function measureAnchor(el: HTMLElement): Anchor | null {
+function measureAnchor(el: HTMLElement, viewW: number, viewH: number): Anchor | null {
   if (!el.isConnected || el.closest('[data-covered="true"]')) return null;
   const rect = el.getBoundingClientRect();
   if (rect.width < 8 || rect.height < 8) return null;
-  if (rect.width > window.innerWidth * 0.92 && rect.height > window.innerHeight * 0.88) {
+  if (rect.width > viewW * 0.92 && rect.height > viewH * 0.88) {
     return null;
   }
-  if (
-    rect.bottom <= 0 ||
-    rect.top >= window.innerHeight ||
-    rect.right <= 0 ||
-    rect.left >= window.innerWidth
-  ) {
+  if (rect.bottom <= 0 || rect.top >= viewH || rect.right <= 0 || rect.left >= viewW) {
     return null;
   }
 
@@ -97,11 +92,12 @@ function resolveCandidate(node: EventTarget | Element | null): HTMLElement | nul
 }
 
 /**
- * GPU-composited Watch Dogs hack-target cursor:
- * - Free mode: sleek rectangular HUD reticle (no default OS arrow).
- * - Lock mode: 4 outer cyan-turquoise L-brackets expand to wrap the exact button/card bounds
- *   (driven purely via translate3d — zero layout thrashing), paired with the iconic 45° segmented
- *   white diamond and a solid white GPU tether line.
+ * High-performance GPU-composited Watch Dogs hack-target cursor:
+ * - Zero layout thrashing: all DOM reads (closest / getBoundingClientRect) run once per rAF
+ *   strictly before any style writes; pointermove and scroll never force synchronous layout.
+ * - Zero-latency free mode: reticle tracks pointer 1:1 with a single transform write.
+ * - Minimal compositor layers: hidden lock layers use visibility:hidden so idle scrolling
+ *   and free movement cost near-zero CPU/GPU.
  */
 export default function TargetCursor() {
   const { playLock } = useSound();
@@ -117,12 +113,10 @@ export default function TargetCursor() {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const freeBoxRef = useRef<HTMLDivElement>(null);
-  const freeBracketsRef = useRef<HTMLDivElement>(null);
-  const liveDotRef = useRef<HTMLDivElement>(null);
+  const freeBracketsRef = useRef<SVGSVGElement>(null);
 
   const cornerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const diamondWrapRef = useRef<HTMLDivElement>(null);
-  const diamondInnerRef = useRef<HTMLDivElement>(null);
   const tetherBarRef = useRef<HTMLDivElement>(null);
   const pulseLayerRef = useRef<HTMLDivElement>(null);
 
@@ -155,14 +149,22 @@ export default function TargetCursor() {
     html.classList.add("custom-cursor-enabled");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let visible = false;
-    let mouseX = window.innerWidth * 0.5;
-    let mouseY = window.innerHeight * 0.5;
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
 
-    let freeX = mouseX;
-    let freeY = mouseY;
+    let visible = false;
+    let rootVisible = false;
+    let mouseX = viewW * 0.5;
+    let mouseY = viewH * 0.5;
+    let lastDrawnMouseX = NaN;
+    let lastDrawnMouseY = NaN;
 
     let lastTargetNode: EventTarget | null = null;
+    let pendingTargetNode: EventTarget | null = null;
+    let hasPendingTarget = false;
+    let needsScrollProbe = false;
+    let scrollProbeTimer: number | null = null;
+
     let lockedEl: HTMLElement | null = null;
     let cachedAnchor: Anchor | null = null;
     let anchorDirty = false;
@@ -189,6 +191,12 @@ export default function TargetCursor() {
     let pulseY = 0;
     let pulseBaseScale = 1;
 
+    // Cached DOM visibility states to avoid redundant style writes
+    let lockLayersVisible = false;
+    let tetherVisible = false;
+    let pulseVisible = false;
+    let lastFreeVis = 1;
+
     let rafId = 0;
     let lastTime = performance.now();
 
@@ -201,7 +209,7 @@ export default function TargetCursor() {
 
     const setLockedTarget = (candidate: HTMLElement | null) => {
       if (candidate === lockedEl) return;
-      const nextAnchor = candidate ? measureAnchor(candidate) : null;
+      const nextAnchor = candidate ? measureAnchor(candidate, viewW, viewH) : null;
       const validEl = nextAnchor ? candidate : null;
       if (validEl === lockedEl) return;
 
@@ -231,19 +239,15 @@ export default function TargetCursor() {
         }
         playLockRef.current();
       }
-      wake();
     };
 
-    const showCursor = (x: number, y: number) => {
+    const markVisible = (x: number, y: number) => {
       if (!visible) {
         visible = true;
-        freeX = x;
-        freeY = y;
         boxX = x;
         boxY = y;
         diaX = x;
         diaY = y;
-        if (rootRef.current) rootRef.current.style.opacity = "1";
       }
     };
 
@@ -251,15 +255,11 @@ export default function TargetCursor() {
       if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
       mouseX = e.clientX;
       mouseY = e.clientY;
-      showCursor(mouseX, mouseY);
-
-      if (liveDotRef.current) {
-        liveDotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      }
+      markVisible(mouseX, mouseY);
 
       if (e.target !== lastTargetNode) {
-        lastTargetNode = e.target;
-        setLockedTarget(resolveCandidate(e.target));
+        pendingTargetNode = e.target;
+        hasPendingTarget = true;
       }
 
       wake();
@@ -269,7 +269,7 @@ export default function TargetCursor() {
       if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
       mouseX = e.clientX;
       mouseY = e.clientY;
-      showCursor(mouseX, mouseY);
+      markVisible(mouseX, mouseY);
 
       if (!reducedMotion) {
         bracketOvershoot = -5;
@@ -292,44 +292,76 @@ export default function TargetCursor() {
       }
     };
 
-    let lastScrollProbe = 0;
-    const onScrollOrResize = () => {
+    const onScroll = () => {
       if (!visible) return;
-      anchorDirty = true;
-      const now = performance.now();
-      if (now - lastScrollProbe > 90) {
-        lastScrollProbe = now;
-        lastTargetNode = null;
-        const elAtPoint = document.elementFromPoint(mouseX, mouseY);
-        setLockedTarget(resolveCandidate(elAtPoint));
+      if (lockedEl) {
+        anchorDirty = true;
+        wake();
       }
-      wake();
+      // Defer elementFromPoint until scrolling settles — zero synchronous layout during scroll
+      if (scrollProbeTimer !== null) window.clearTimeout(scrollProbeTimer);
+      scrollProbeTimer = window.setTimeout(() => {
+        scrollProbeTimer = null;
+        if (!visible) return;
+        needsScrollProbe = true;
+        wake();
+      }, 140);
+    };
+
+    const onResize = () => {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      if (visible && lockedEl) {
+        anchorDirty = true;
+        wake();
+      }
     };
 
     const onMouseLeaveWindow = (e: MouseEvent) => {
       if (!e.relatedTarget) {
         visible = false;
-        if (rootRef.current) rootRef.current.style.opacity = "0";
+        if (rootVisible && rootRef.current) {
+          rootVisible = false;
+          rootRef.current.style.opacity = "0";
+          rootRef.current.style.visibility = "hidden";
+        }
       }
     };
 
     const onWindowBlur = () => {
       visible = false;
       lastTargetNode = null;
-      setLockedTarget(null);
-      if (rootRef.current) rootRef.current.style.opacity = "0";
+      pendingTargetNode = null;
+      hasPendingTarget = false;
+      lockedEl = null;
+      cachedAnchor = null;
+      lockAlpha = 0;
+      if (rootVisible && rootRef.current) {
+        rootVisible = false;
+        rootRef.current.style.opacity = "0";
+        rootRef.current.style.visibility = "hidden";
+      }
     };
 
     function tick(now: number) {
       rafId = 0;
       if (!visible) return;
 
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-      lastTime = now;
+      // === PHASE 1: DOM READS ONLY (zero writes before this completes) ===
+      if (needsScrollProbe) {
+        needsScrollProbe = false;
+        lastTargetNode = null;
+        const elAtPoint = document.elementFromPoint(mouseX, mouseY);
+        setLockedTarget(resolveCandidate(elAtPoint));
+      } else if (hasPendingTarget) {
+        hasPendingTarget = false;
+        lastTargetNode = pendingTargetNode;
+        setLockedTarget(resolveCandidate(pendingTargetNode));
+      }
 
       if (lockedEl && anchorDirty) {
         anchorDirty = false;
-        const updated = measureAnchor(lockedEl);
+        const updated = measureAnchor(lockedEl, viewW, viewH);
         if (!updated) {
           setLockedTarget(null);
         } else {
@@ -337,26 +369,19 @@ export default function TargetCursor() {
         }
       }
 
-      // 1) Free rectangular cursor
-      const freeLerp = reducedMotion ? 1 : 1 - Math.exp(-36 * dt);
-      freeX += (mouseX - freeX) * freeLerp;
-      freeY += (mouseY - freeY) * freeLerp;
+      // === PHASE 2: PURE MATH ===
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
 
-      if (freeBoxRef.current) {
-        freeBoxRef.current.style.transform = `translate3d(${(freeX - FREE_W * 0.5).toFixed(1)}px, ${(freeY - FREE_H * 0.5).toFixed(1)}px, 0)`;
-      }
-
-      // 2) Lock blend + expanded button bounds
       const targetAlpha = cachedAnchor ? 1 : 0;
-      const alphaLerp = 1 - Math.exp(-(cachedAnchor ? 24 : 20) * dt);
-      lockAlpha += (targetAlpha - lockAlpha) * alphaLerp;
-      if (!cachedAnchor && lockAlpha < 0.005) lockAlpha = 0;
-
-      if (freeBracketsRef.current) {
-        const freeVis = Math.max(0, 1 - lockAlpha * 1.5);
-        freeBracketsRef.current.style.opacity = freeVis.toFixed(2);
-        freeBracketsRef.current.style.transform = `scale(${(0.75 + freeVis * 0.25).toFixed(3)})`;
+      if (targetAlpha !== lockAlpha) {
+        const alphaLerp = 1 - Math.exp(-(cachedAnchor ? 24 : 20) * dt);
+        lockAlpha += (targetAlpha - lockAlpha) * alphaLerp;
+        if (!cachedAnchor && lockAlpha < 0.008) lockAlpha = 0;
+        else if (cachedAnchor && lockAlpha > 0.995) lockAlpha = 1;
       }
+
+      const showLock = lockAlpha > 0.008;
 
       const goalX = cachedAnchor ? cachedAnchor.x : mouseX;
       const goalY = cachedAnchor ? cachedAnchor.y : mouseY;
@@ -366,67 +391,117 @@ export default function TargetCursor() {
       const goalDiaY = cachedAnchor ? cachedAnchor.diamondY : mouseY;
       const goalDiaScale = cachedAnchor ? cachedAnchor.diamondScale : 0.75;
 
-      const lockLerp = reducedMotion ? 1 : 1 - Math.exp(-(cachedAnchor ? 26 : 20) * dt);
-      boxX += (goalX - boxX) * lockLerp;
-      boxY += (goalY - boxY) * lockLerp;
-      boxW += (goalW - boxW) * lockLerp;
-      boxH += (goalH - boxH) * lockLerp;
+      if (showLock || cachedAnchor) {
+        const lockLerp = reducedMotion ? 1 : 1 - Math.exp(-(cachedAnchor ? 26 : 20) * dt);
+        boxX += (goalX - boxX) * lockLerp;
+        boxY += (goalY - boxY) * lockLerp;
+        boxW += (goalW - boxW) * lockLerp;
+        boxH += (goalH - boxH) * lockLerp;
 
-      diaX += (goalDiaX - diaX) * lockLerp;
-      diaY += (goalDiaY - diaY) * lockLerp;
-      diaScale += (goalDiaScale - diaScale) * lockLerp;
+        diaX += (goalDiaX - diaX) * lockLerp;
+        diaY += (goalDiaY - diaY) * lockLerp;
+        diaScale += (goalDiaScale - diaScale) * lockLerp;
 
-      const snapLerp = reducedMotion ? 1 : 1 - Math.exp(-22 * dt);
-      bracketOvershoot *= Math.exp(-22 * dt);
-      if (Math.abs(bracketOvershoot) < 0.05) bracketOvershoot = 0;
-      diaPop += (1 - diaPop) * snapLerp;
-      diaSpin += (0 - diaSpin) * snapLerp;
+        const snapLerp = reducedMotion ? 1 : 1 - Math.exp(-22 * dt);
+        bracketOvershoot *= Math.exp(-22 * dt);
+        if (Math.abs(bracketOvershoot) < 0.05) bracketOvershoot = 0;
+        diaPop += (1 - diaPop) * snapLerp;
+        if (Math.abs(1 - diaPop) < 0.003) diaPop = 1;
+        diaSpin += (0 - diaSpin) * snapLerp;
+        if (Math.abs(diaSpin) < 0.1) diaSpin = 0;
+      } else {
+        boxX = mouseX;
+        boxY = mouseY;
+        diaX = mouseX;
+        diaY = mouseY;
+        bracketOvershoot = 0;
+        diaPop = 1;
+        diaSpin = 0;
+      }
 
-      // Position the 4 outer cyan L-brackets directly at the button's 4 corners (pure translate3d!)
-      const halfW = boxW * 0.5 + bracketOvershoot;
-      const halfH = boxH * 0.5 + bracketOvershoot;
-      const alphaStr = lockAlpha > 0.008 ? lockAlpha.toFixed(2) : "0";
+      // === PHASE 3: DOM WRITES ONLY (dirty-checked) ===
+      if (!rootVisible && rootRef.current) {
+        rootVisible = true;
+        rootRef.current.style.visibility = "visible";
+        rootRef.current.style.opacity = "1";
+      }
 
+      // 1) Zero-latency free reticle + live aim core (single transform write)
+      if (freeBoxRef.current && (mouseX !== lastDrawnMouseX || mouseY !== lastDrawnMouseY)) {
+        lastDrawnMouseX = mouseX;
+        lastDrawnMouseY = mouseY;
+        freeBoxRef.current.style.transform = `translate3d(${mouseX - FREE_W * 0.5}px, ${mouseY - FREE_H * 0.5}px, 0)`;
+      }
+
+      // Free reticle corner visibility fade (only write when value changes)
+      const freeVis = Math.max(0, 1 - lockAlpha * 1.5);
+      if (freeBracketsRef.current && Math.abs(freeVis - lastFreeVis) > 0.008) {
+        lastFreeVis = freeVis;
+        freeBracketsRef.current.style.opacity = freeVis.toFixed(2);
+        freeBracketsRef.current.style.transform = `scale(${(0.75 + freeVis * 0.25).toFixed(3)})`;
+      }
+
+      // 2) Outer cyan L-brackets + Center 45° segmented white diamond
       const tl = cornerRefs.current[0];
       const tr = cornerRefs.current[1];
       const bl = cornerRefs.current[2];
       const br = cornerRefs.current[3];
 
-      if (tl && tr && bl && br) {
-        if (lockAlpha > 0.008) {
-          const left = boxX - halfW;
-          const right = boxX + halfW - BRACKET_SIZE;
-          const top = boxY - halfH;
-          const bottom = boxY + halfH - BRACKET_SIZE;
+      if (showLock) {
+        const halfW = boxW * 0.5 + bracketOvershoot;
+        const halfH = boxH * 0.5 + bracketOvershoot;
+        const alphaStr = lockAlpha.toFixed(2);
+        const left = (boxX - halfW).toFixed(1);
+        const right = (boxX + halfW - BRACKET_SIZE).toFixed(1);
+        const top = (boxY - halfH).toFixed(1);
+        const bottom = (boxY + halfH - BRACKET_SIZE).toFixed(1);
 
+        if (tl && tr && bl && br) {
+          if (!lockLayersVisible) {
+            tl.style.visibility = "visible";
+            tr.style.visibility = "visible";
+            bl.style.visibility = "visible";
+            br.style.visibility = "visible";
+          }
           tl.style.opacity = alphaStr;
-          tl.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
+          tl.style.transform = `translate3d(${left}px, ${top}px, 0)`;
 
           tr.style.opacity = alphaStr;
-          tr.style.transform = `translate3d(${right.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
+          tr.style.transform = `translate3d(${right}px, ${top}px, 0)`;
 
           bl.style.opacity = alphaStr;
-          bl.style.transform = `translate3d(${left.toFixed(1)}px, ${bottom.toFixed(1)}px, 0)`;
+          bl.style.transform = `translate3d(${left}px, ${bottom}px, 0)`;
 
           br.style.opacity = alphaStr;
-          br.style.transform = `translate3d(${right.toFixed(1)}px, ${bottom.toFixed(1)}px, 0)`;
-        } else {
-          tl.style.opacity = "0";
-          tr.style.opacity = "0";
-          bl.style.opacity = "0";
-          br.style.opacity = "0";
+          br.style.transform = `translate3d(${right}px, ${bottom}px, 0)`;
         }
-      }
 
-      // Position center 45° segmented white diamond
-      if (diamondWrapRef.current) {
-        diamondWrapRef.current.style.opacity = alphaStr;
-        if (lockAlpha > 0.008) {
-          diamondWrapRef.current.style.transform = `translate3d(${(diaX - BASE_DIAMOND_SIZE * 0.5).toFixed(1)}px, ${(diaY - BASE_DIAMOND_SIZE * 0.5).toFixed(1)}px, 0) scale(${diaScale.toFixed(3)})`;
+        if (diamondWrapRef.current) {
+          if (!lockLayersVisible) {
+            diamondWrapRef.current.style.visibility = "visible";
+          }
+          const combinedScale = diaScale * diaPop;
+          diamondWrapRef.current.style.opacity = alphaStr;
+          diamondWrapRef.current.style.transform = `translate3d(${(diaX - BASE_DIAMOND_SIZE * 0.5).toFixed(1)}px, ${(diaY - BASE_DIAMOND_SIZE * 0.5).toFixed(1)}px, 0) rotate(${diaSpin.toFixed(2)}deg) scale(${combinedScale.toFixed(3)})`;
         }
-      }
-      if (diamondInnerRef.current) {
-        diamondInnerRef.current.style.transform = `rotate(${diaSpin.toFixed(2)}deg) scale(${diaPop.toFixed(3)})`;
+
+        lockLayersVisible = true;
+      } else if (lockLayersVisible) {
+        lockLayersVisible = false;
+        if (tl && tr && bl && br) {
+          tl.style.opacity = "0";
+          tl.style.visibility = "hidden";
+          tr.style.opacity = "0";
+          tr.style.visibility = "hidden";
+          bl.style.opacity = "0";
+          bl.style.visibility = "hidden";
+          br.style.opacity = "0";
+          br.style.visibility = "hidden";
+        }
+        if (diamondWrapRef.current) {
+          diamondWrapRef.current.style.opacity = "0";
+          diamondWrapRef.current.style.visibility = "hidden";
+        }
       }
 
       // 3) GPU-composited 1px solid white tether line from diamond edge to live pointer
@@ -444,38 +519,58 @@ export default function TargetCursor() {
           const len = Math.hypot(segDx, segDy);
           const angle = Math.atan2(segDy, segDx);
 
+          if (!tetherVisible) {
+            tetherVisible = true;
+            tetherBarRef.current.style.visibility = "visible";
+          }
           tetherBarRef.current.style.opacity = (lockAlpha * 0.92).toFixed(2);
           tetherBarRef.current.style.transform = `translate3d(${startX.toFixed(1)}px, ${startY.toFixed(1)}px, 0) rotate(${angle.toFixed(4)}rad) scaleX(${len.toFixed(1)})`;
-        } else {
+        } else if (tetherVisible) {
+          tetherVisible = false;
           tetherBarRef.current.style.opacity = "0";
+          tetherBarRef.current.style.visibility = "hidden";
         }
       }
 
       // 4) Click Shockwave Pulse
-      if (pulseLayerRef.current && pulseActive) {
-        const p = (now - pulseStart) / 260;
-        if (p >= 1) {
-          pulseActive = false;
+      if (pulseLayerRef.current) {
+        if (pulseActive) {
+          const p = (now - pulseStart) / 260;
+          if (p >= 1) {
+            pulseActive = false;
+            if (pulseVisible) {
+              pulseVisible = false;
+              pulseLayerRef.current.style.opacity = "0";
+              pulseLayerRef.current.style.visibility = "hidden";
+            }
+          } else {
+            const ease = 1 - Math.pow(1 - p, 3);
+            const s = pulseBaseScale * (1 + ease * 0.75);
+            if (!pulseVisible) {
+              pulseVisible = true;
+              pulseLayerRef.current.style.visibility = "visible";
+            }
+            pulseLayerRef.current.style.opacity = ((1 - ease) * 0.85).toFixed(2);
+            pulseLayerRef.current.style.transform = `translate3d(${(pulseX - BASE_DIAMOND_SIZE * 0.5).toFixed(1)}px, ${(pulseY - BASE_DIAMOND_SIZE * 0.5).toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+          }
+        } else if (pulseVisible) {
+          pulseVisible = false;
           pulseLayerRef.current.style.opacity = "0";
-        } else {
-          const ease = 1 - Math.pow(1 - p, 3);
-          const s = pulseBaseScale * (1 + ease * 0.75);
-          pulseLayerRef.current.style.opacity = ((1 - ease) * 0.85).toFixed(2);
-          pulseLayerRef.current.style.transform = `translate3d(${(pulseX - BASE_DIAMOND_SIZE * 0.5).toFixed(1)}px, ${(pulseY - BASE_DIAMOND_SIZE * 0.5).toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+          pulseLayerRef.current.style.visibility = "hidden";
         }
       }
 
       const stillMoving =
         pulseActive ||
-        Math.abs(mouseX - freeX) > 0.15 ||
-        Math.abs(mouseY - freeY) > 0.15 ||
-        Math.abs(goalX - boxX) > 0.15 ||
-        Math.abs(goalY - boxY) > 0.15 ||
-        Math.abs(goalW - boxW) > 0.25 ||
-        Math.abs(goalH - boxH) > 0.25 ||
         Math.abs(targetAlpha - lockAlpha) > 0.01 ||
-        Math.abs(bracketOvershoot) > 0.08 ||
-        Math.abs(diaSpin) > 0.15;
+        (showLock &&
+          (Math.abs(goalX - boxX) > 0.25 ||
+            Math.abs(goalY - boxY) > 0.25 ||
+            Math.abs(goalW - boxW) > 0.35 ||
+            Math.abs(goalH - boxH) > 0.35 ||
+            Math.abs(bracketOvershoot) > 0.08 ||
+            Math.abs(diaSpin) > 0.15 ||
+            Math.abs(1 - diaPop) > 0.005));
 
       if (stillMoving) {
         rafId = requestAnimationFrame(tick);
@@ -485,19 +580,20 @@ export default function TargetCursor() {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("pointerup", onPointerUp, { passive: true });
-    window.addEventListener("scroll", onScrollOrResize, { passive: true, capture: true });
-    window.addEventListener("resize", onScrollOrResize, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    window.addEventListener("resize", onResize, { passive: true });
     document.addEventListener("mouseout", onMouseLeaveWindow, { passive: true });
     window.addEventListener("blur", onWindowBlur);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      if (scrollProbeTimer !== null) window.clearTimeout(scrollProbeTimer);
       html.classList.remove("custom-cursor-enabled");
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("scroll", onScrollOrResize, { capture: true });
-      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("scroll", onScroll, { capture: true });
+      window.removeEventListener("resize", onResize);
       document.removeEventListener("mouseout", onMouseLeaveWindow);
       window.removeEventListener("blur", onWindowBlur);
     };
@@ -510,20 +606,25 @@ export default function TargetCursor() {
       ref={rootRef}
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[9999] select-none overflow-hidden"
-      style={{ opacity: 0, contain: "strict" }}
+      style={{ opacity: 0, visibility: "hidden", contain: "strict" }}
     >
-      {/* GPU-Composited 1px Solid White Connection Line */}
+      {/* GPU-Composited 1.5px Solid White Connection Line (no box-shadow on scaled layer) */}
       <div
         ref={tetherBarRef}
-        className="absolute left-0 top-0 h-[1.6px] w-[1px] origin-left bg-white shadow-[0_0_2px_rgba(0,0,0,0.95)] will-change-transform"
-        style={{ opacity: 0 }}
+        className="absolute left-0 top-0 h-[1.5px] w-[1px] origin-left bg-white/95"
+        style={{ opacity: 0, visibility: "hidden" }}
       />
 
       {/* Click Execution Diamond Shockwave */}
       <div
         ref={pulseLayerRef}
-        className="absolute left-0 top-0 origin-center will-change-transform"
-        style={{ width: BASE_DIAMOND_SIZE, height: BASE_DIAMOND_SIZE, opacity: 0 }}
+        className="absolute left-0 top-0 origin-center"
+        style={{
+          width: BASE_DIAMOND_SIZE,
+          height: BASE_DIAMOND_SIZE,
+          opacity: 0,
+          visibility: "hidden",
+        }}
       >
         <svg viewBox="-32 -32 64 64" className="h-full w-full">
           <path
@@ -547,8 +648,8 @@ export default function TargetCursor() {
           ref={(el) => {
             cornerRefs.current[i] = el;
           }}
-          className="absolute left-0 top-0 will-change-transform"
-          style={{ width: BRACKET_SIZE, height: BRACKET_SIZE, opacity: 0 }}
+          className="absolute left-0 top-0"
+          style={{ width: BRACKET_SIZE, height: BRACKET_SIZE, opacity: 0, visibility: "hidden" }}
         >
           <svg viewBox="0 0 13 13" className="h-full w-full overflow-visible">
             <path
@@ -571,54 +672,64 @@ export default function TargetCursor() {
         </div>
       ))}
 
-      {/* Inner 45° Segmented White Diamond */}
+      {/* Inner 45° Segmented White Diamond (single layer — translate + rotate + scale combined) */}
       <div
         ref={diamondWrapRef}
-        className="absolute left-0 top-0 origin-center will-change-transform"
-        style={{ width: BASE_DIAMOND_SIZE, height: BASE_DIAMOND_SIZE, opacity: 0 }}
+        className="absolute left-0 top-0 origin-center"
+        style={{
+          width: BASE_DIAMOND_SIZE,
+          height: BASE_DIAMOND_SIZE,
+          opacity: 0,
+          visibility: "hidden",
+        }}
       >
-        <div ref={diamondInnerRef} className="h-full w-full origin-center will-change-transform">
-          <svg viewBox="-32 -32 64 64" className="h-full w-full">
-            <path
-              d={DIAMOND_SEGMENTS}
-              fill="none"
-              stroke="rgba(0, 0, 0, 0.9)"
-              strokeWidth="4"
-              strokeLinecap="butt"
-              strokeLinejoin="miter"
-            />
-            <path
-              d={DIAMOND_SEGMENTS}
-              fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="2"
-              strokeLinecap="butt"
-              strokeLinejoin="miter"
-            />
-          </svg>
-        </div>
+        <svg viewBox="-32 -32 64 64" className="h-full w-full">
+          <path
+            d={DIAMOND_SEGMENTS}
+            fill="none"
+            stroke="rgba(0, 0, 0, 0.9)"
+            strokeWidth="4"
+            strokeLinecap="butt"
+            strokeLinejoin="miter"
+          />
+          <path
+            d={DIAMOND_SEGMENTS}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            strokeLinecap="butt"
+            strokeLinejoin="miter"
+          />
+        </svg>
       </div>
 
-      {/* Free-Mode Rectangular Reticle */}
+      {/* Zero-Latency Free-Mode Reticle + Live Aim Core (merged into a single composited layer) */}
       <div
         ref={freeBoxRef}
         className="absolute left-0 top-0 will-change-transform"
         style={{ width: FREE_W, height: FREE_H }}
       >
-        <div
+        <svg
           ref={freeBracketsRef}
-          className="relative h-full w-full origin-center will-change-transform"
+          viewBox="0 0 24 15"
+          className="h-full w-full origin-center overflow-visible"
         >
-          <span className="absolute left-0 top-0 h-[5px] w-[6px] border-l-[1.8px] border-t-[1.8px] border-white shadow-[-1px_-1px_0_rgba(0,0,0,0.85)]" />
-          <span className="absolute right-0 top-0 h-[5px] w-[6px] border-r-[1.8px] border-t-[1.8px] border-white shadow-[1px_-1px_0_rgba(0,0,0,0.85)]" />
-          <span className="absolute bottom-0 left-0 h-[5px] w-[6px] border-b-[1.8px] border-l-[1.8px] border-white shadow-[-1px_1px_0_rgba(0,0,0,0.85)]" />
-          <span className="absolute bottom-0 right-0 h-[5px] w-[6px] border-b-[1.8px] border-r-[1.8px] border-white shadow-[1px_1px_0_rgba(0,0,0,0.85)]" />
-        </div>
-      </div>
-
-      {/* Zero-Latency Live Aim Core */}
-      <div ref={liveDotRef} className="absolute left-0 top-0 will-change-transform">
-        <div className="h-[3.5px] w-[5px] -translate-x-1/2 -translate-y-1/2 rounded-[0.5px] bg-[#38A9FF] ring-1 ring-black/85" />
+          <path
+            d="M 1 5.5 L 1 1 L 6.5 1 M 17.5 1 L 23 1 L 23 5.5 M 1 9.5 L 1 14 L 6.5 14 M 17.5 14 L 23 14 L 23 9.5"
+            fill="none"
+            stroke="rgba(0, 0, 0, 0.85)"
+            strokeWidth="3.2"
+            strokeLinecap="square"
+          />
+          <path
+            d="M 1 5.5 L 1 1 L 6.5 1 M 17.5 1 L 23 1 L 23 5.5 M 1 9.5 L 1 14 L 6.5 14 M 17.5 14 L 23 14 L 23 9.5"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="1.6"
+            strokeLinecap="square"
+          />
+        </svg>
+        <div className="absolute left-1/2 top-1/2 h-[3.5px] w-[5px] -translate-x-1/2 -translate-y-1/2 rounded-[0.5px] bg-[#38A9FF] ring-1 ring-black/85" />
       </div>
     </div>
   );

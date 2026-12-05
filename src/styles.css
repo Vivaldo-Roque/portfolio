@@ -203,9 +203,7 @@ html.snap-scroll { scroll-snap-type: y mandatory; }
 /* Watch Dogs ctOS Target-Lock custom cursor: hide native OS arrow on fine pointers */
 @media (hover: hover) and (pointer: fine) {
   html.custom-cursor-enabled,
-  html.custom-cursor-enabled *,
-  html.custom-cursor-enabled *::before,
-  html.custom-cursor-enabled *::after {
+  html.custom-cursor-enabled * {
     cursor: none !important;
   }
 }
