@@ -16,6 +16,7 @@ type SoundContextValue = {
   playLock: () => void;
   playScrollTick: () => void;
   playGlitch: () => void;
+  playTextGlitch: () => void;
 };
 
 const SoundContext = createContext<SoundContextValue | null>(null);
@@ -32,11 +33,8 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   const lastHoverRef = useRef(0);
   const lastLockRef = useRef(0);
   const lastGlitchRef = useRef(0);
+  const lastTextGlitchRef = useRef(0);
   const mutedRef = useRef(muted);
-  const ambientNodesRef = useRef<{
-    masterGain: GainNode;
-    stop: () => void;
-  } | null>(null);
 
   useEffect(() => {
     mutedRef.current = muted;
@@ -53,65 +51,19 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       ctxRef.current = new AudioCtx();
     }
     if (ctxRef.current.state === "suspended") {
-      void ctxRef.current.resume().catch(() => {});
+      void ctxRef.current.resume().catch(() => { });
       return null;
     }
     return ctxRef.current;
   }, []);
 
-  const startAmbientTheme = useCallback((ctx: AudioContext) => {
-    if (ambientNodesRef.current || mutedRef.current) return;
-
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    masterGain.gain.exponentialRampToValueAtTime(0.045, ctx.currentTime + 2.5);
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(420, ctx.currentTime);
-
-    // Slow LFO for cinematic breathing filter sweep
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.type = "sine";
-    lfo.frequency.setValueAtTime(0.08, ctx.currentTime);
-    lfoGain.gain.setValueAtTime(180, ctx.currentTime);
-    lfo.connect(lfoGain);
-    lfoGain.connect(filter.frequency);
-
-    // Deep cinematic sci-fi chord (D2, A2, F3)
-    const freqs = [73.42, 110.0, 174.61];
-    const oscs = freqs.map((freq, idx) => {
-      const osc = ctx.createOscillator();
-      osc.type = idx === 0 ? "sawtooth" : "triangle";
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      osc.detune.setValueAtTime((idx - 1) * 6, ctx.currentTime);
-      osc.connect(filter);
-      osc.start();
-      return osc;
-    });
-
-    filter.connect(masterGain);
-    masterGain.connect(ctx.destination);
-    lfo.start();
-
-    ambientNodesRef.current = {
-      masterGain,
-      stop: () => {
-        try {
-          lfo.stop();
-          oscs.forEach((o) => o.stop());
-          masterGain.disconnect();
-        } catch {
-          // ignore if already stopped
-        }
-        ambientNodesRef.current = null;
-      },
-    };
-  }, []);
-
-  // Unlock AudioContext & start cinematic ambient pad on first user gesture
+  // Unlock AudioContext on first user gesture so UI & cube transition sounds play immediately
   useEffect(() => {
+    const events = ["pointerdown", "mousedown", "keydown", "touchstart"] as const;
+    const cleanup = () => {
+      events.forEach((ev) => window.removeEventListener(ev, unlock));
+    };
+
     const unlock = () => {
       if (mutedRef.current) return;
       if (!ctxRef.current) {
@@ -126,23 +78,17 @@ export function SoundProvider({ children }: { children: ReactNode }) {
         void ctx
           .resume()
           .then(() => {
-            if (!mutedRef.current) startAmbientTheme(ctx);
+            if (ctx.state === "running") cleanup();
           })
-          .catch(() => {});
+          .catch(() => { });
       } else if (ctx.state === "running") {
-        startAmbientTheme(ctx);
         cleanup();
       }
     };
 
-    const events = ["pointerdown", "mousedown", "keydown", "touchstart"] as const;
-    const cleanup = () => {
-      events.forEach((ev) => window.removeEventListener(ev, unlock));
-    };
-
     events.forEach((ev) => window.addEventListener(ev, unlock, { passive: true }));
     return cleanup;
-  }, [startAmbientTheme]);
+  }, []);
 
   const playClick = useCallback(() => {
     const ctx = getAudioContext();
@@ -271,13 +217,48 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     osc.stop(now + 0.085);
   }, [getAudioContext]);
 
+  const playTextGlitch = useCallback(() => {
+    const nowMs = performance.now();
+    if (nowMs - lastTextGlitchRef.current < 350) return;
+    lastTextGlitchRef.current = nowMs;
+
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1550, now);
+    filter.Q.setValueAtTime(3.2, now);
+    filter.connect(ctx.destination);
+
+    // 3 soft, short digital micro-ticks for a subtle data-scramble texture
+    const steps = [0, 0.024, 0.048];
+    const freqs = [1180, 1640, 1320];
+    steps.forEach((offset, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freqs[idx], now + offset);
+      osc.frequency.exponentialRampToValueAtTime(freqs[idx] * 0.72, now + offset + 0.018);
+
+      gain.gain.setValueAtTime(0.0008, now + offset);
+      gain.gain.linearRampToValueAtTime(0.013, now + offset + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + offset + 0.02);
+
+      osc.connect(gain);
+      gain.connect(filter);
+
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.022);
+    });
+  }, [getAudioContext]);
+
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
       const next = !prev;
       mutedRef.current = next;
-      if (next) {
-        ambientNodesRef.current?.stop();
-      } else {
+      if (!next) {
         if (!ctxRef.current) {
           const AudioCtx =
             window.AudioContext ||
@@ -290,21 +271,17 @@ export function SoundProvider({ children }: { children: ReactNode }) {
             void ctx
               .resume()
               .then(() => {
-                if (!mutedRef.current) {
-                  startAmbientTheme(ctx);
-                  playClick();
-                }
+                if (!mutedRef.current) playClick();
               })
-              .catch(() => {});
+              .catch(() => { });
           } else {
-            startAmbientTheme(ctx);
             setTimeout(() => playClick(), 0);
           }
         }
       }
       return next;
     });
-  }, [getAudioContext, playClick, startAmbientTheme]);
+  }, [playClick]);
 
   // Global delegated listeners for button/link clicks and hover
   useEffect(() => {
@@ -335,7 +312,16 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
   return (
     <SoundContext.Provider
-      value={{ muted, toggleMute, playClick, playHover, playLock, playScrollTick, playGlitch }}
+      value={{
+        muted,
+        toggleMute,
+        playClick,
+        playHover,
+        playLock,
+        playScrollTick,
+        playGlitch,
+        playTextGlitch,
+      }}
     >
       {children}
     </SoundContext.Provider>

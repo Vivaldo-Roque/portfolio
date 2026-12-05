@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ElementType, type HTMLAttributes, type RefObject } from "react";
+import { useSound } from "@/context/sound-context";
 import {
   CHAR_HOLD_MS,
   CHARS,
@@ -125,12 +126,16 @@ export function ScrambleText({
   const str = String(text || "");
   const overlayRef = useRef<HTMLSpanElement>(null);
   const prevTextRef = useRef<string>(str);
+  const { playTextGlitch } = useSound();
+  const playTextGlitchRef = useRef(playTextGlitch);
+  playTextGlitchRef.current = playTextGlitch;
 
   useEffect(() => {
     const el = overlayRef.current;
     if (!el) return;
     if (prevTextRef.current !== str) {
       prevTextRef.current = str;
+      playTextGlitchRef.current();
       const scrambler = new TextScrambler(el);
       scrambler.setText(str);
       return () => scrambler.stop();
@@ -170,6 +175,10 @@ export function useScrambleSection(
   ref: RefObject<HTMLElement | null>,
   { staggerMs = 140 }: { entryRatio?: number; staggerMs?: number } = {},
 ) {
+  const { playTextGlitch } = useSound();
+  const playTextGlitchRef = useRef(playTextGlitch);
+  playTextGlitchRef.current = playTextGlitch;
+
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
@@ -184,6 +193,7 @@ export function useScrambleSection(
     const timers: number[] = [];
     let isActive = false;
     let runId = 0;
+    let hasCheckedOnce = false;
 
     const reset = () => {
       timers.forEach((t) => window.clearTimeout(t));
@@ -194,11 +204,14 @@ export function useScrambleSection(
       });
     };
 
-    const trigger = () => {
+    const trigger = (withSound: boolean) => {
       items = getItems();
       runId += 1;
       const currentRun = runId;
       reset();
+      if (withSound) {
+        playTextGlitchRef.current();
+      }
       items.forEach(({ el, scrambler }, idx) => {
         el.innerHTML = "";
         timers.push(
@@ -229,12 +242,13 @@ export function useScrambleSection(
 
       if (inView && !isActive) {
         isActive = true;
-        trigger();
+        trigger(hasCheckedOnce);
       } else if (!inView && isActive) {
         isActive = false;
         runId += 1;
         reset();
       }
+      hasCheckedOnce = true;
     };
 
     check();
