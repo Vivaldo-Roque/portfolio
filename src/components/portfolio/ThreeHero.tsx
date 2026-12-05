@@ -223,6 +223,27 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
     techRig.add(ring1, ring2);
     scene.add(techRig);
 
+    let cachedSlotLeft = 0;
+    let cachedSlotTop = 0;
+    let cachedSlotW = 300;
+    let cachedSlotH = 360;
+
+    const measureSlotDom = () => {
+      const desktopSlot = cardSlotRef.current;
+      const mobileSlot = mobileSlotRef.current;
+      let r = desktopSlot?.getBoundingClientRect();
+      if ((!r || r.width === 0) && mobileSlot) {
+        r = mobileSlot.getBoundingClientRect();
+      }
+      if (r && r.width > 0) {
+        cachedSlotLeft = r.left;
+        cachedSlotTop = r.top;
+        cachedSlotW = r.width;
+        cachedSlotH = r.height;
+      }
+    };
+    window.addEventListener("resize", measureSlotDom);
+
     const resize = () => {
       const w = mount.clientWidth || 1;
       const h = mount.clientHeight || 1;
@@ -246,10 +267,6 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
     const SPAN = 44;
     let raf = 0;
     let smoothProgress = 0;
-    let cachedSlotLeft = 0;
-    let cachedSlotTop = 0;
-    let cachedSlotW = 300;
-    let cachedSlotH = 360;
     let cachedDist = 18;
     let cachedWorldW = 4.2;
     let cachedWorldH = 5.1;
@@ -270,23 +287,6 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
     const spinQ = new THREE.Quaternion();
     const faceQ = new THREE.Quaternion();
     const euler = new THREE.Euler();
-
-    const measureSlotDom = () => {
-      const desktopSlot = cardSlotRef.current;
-      const mobileSlot = mobileSlotRef.current;
-      let r = desktopSlot?.getBoundingClientRect();
-      if ((!r || r.width === 0) && mobileSlot) {
-        r = mobileSlot.getBoundingClientRect();
-      }
-      if (r && r.width > 0) {
-        cachedSlotLeft = r.left;
-        cachedSlotTop = r.top;
-        cachedSlotW = r.width;
-        cachedSlotH = r.height;
-      }
-    };
-    measureSlotDom();
-    window.addEventListener("resize", measureSlotDom);
 
     const updateCardSlotCache = () => {
       const vh = window.innerHeight || 1;

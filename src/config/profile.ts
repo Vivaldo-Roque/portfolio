@@ -36,12 +36,7 @@ export const SOCIAL_LINKS = [
   { label: "Twitter", href: PROFILE.twitterUrl, Icon: Twitter },
 ] as const;
 
-export const PRELOAD_IMAGES = [
-  `${BASE}img/header.jpg`,
-  `${BASE}img/works/cfoptrainer.png`,
-  `${BASE}img/works/bancoviva.png`,
-  `${BASE}img/works/flutter_web_ecommerce_1.png`,
-] as const;
+export const PRELOAD_IMAGES = [`${BASE}img/header.jpg`] as const;
 
 export const PRELOAD_FONTS = [
   '400 1em "Space Grotesk"',
