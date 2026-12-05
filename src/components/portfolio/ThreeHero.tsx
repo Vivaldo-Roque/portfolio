@@ -78,7 +78,7 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
           transparent: true,
           opacity: 0.16,
           depthWrite: false,
-          color: "#dfe8e2",
+          color: "#dce8f5",
         }),
       );
       s.scale.set(16 + Math.random() * 14, 4.5, 1);
@@ -145,9 +145,9 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
     const techRig = new THREE.Group();
     const boxGeo = new THREE.BoxGeometry(0.78, 0.78, 0.78);
     const edgeGeo = new THREE.EdgesGeometry(boxGeo);
-    const darkMat = new THREE.MeshBasicMaterial({ color: "#080a09" });
+    const darkMat = new THREE.MeshBasicMaterial({ color: "#070a0f" });
     const greenEdge = new THREE.LineBasicMaterial({
-      color: "#2FBF71",
+      color: "#38A9FF",
       transparent: true,
       opacity: 0.92,
     });
@@ -203,7 +203,7 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
     const ring1 = new THREE.Mesh(
       new THREE.RingGeometry(2.85, 2.88, 64),
       new THREE.MeshBasicMaterial({
-        color: "#2FBF71",
+        color: "#38A9FF",
         side: THREE.DoubleSide,
         transparent: true,
         opacity: 0.48,

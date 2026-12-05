@@ -147,7 +147,7 @@ export function makeArchitecturalPlaceholder(
     .slice(0, 4)
     .join(" · ")
     .replace(/[&<>"]/g, "");
-  const accents = ["#2FBF71", "#38D982", "#26A660", "#2FBF71"];
+  const accents = ["#38A9FF", "#5EC2FF", "#238CE6", "#38A9FF"];
   const col = accents[sceneIndex % accents.length];
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
@@ -191,8 +191,8 @@ export function makeArchitecturalPlaceholder(
     <text x="110" y="315" fill="#FFFFFF" font-family="sans-serif" font-weight="bold" font-size="44">${safeName}</text>
     <text x="110" y="368" fill="#A5B2AA" font-family="sans-serif" font-size="24">${safeScene}</text>
     <text x="110" y="445" fill="#6F7D75" font-family="monospace" font-size="15" letter-spacing="2">${safeTags}</text>
-    <rect x="110" y="485" width="190" height="38" rx="19" fill="none" stroke="#2FBF71" stroke-opacity="0.5"/>
-    <text x="135" y="509" fill="#2FBF71" font-family="monospace" font-size="13" letter-spacing="2">PLACEHOLDER 0${sceneIndex + 1}</text>
+    <rect x="110" y="485" width="190" height="38" rx="19" fill="none" stroke="#38A9FF" stroke-opacity="0.5"/>
+    <text x="135" y="509" fill="#38A9FF" font-family="monospace" font-size="13" letter-spacing="2">PLACEHOLDER 0${sceneIndex + 1}</text>
   </svg>`;
 
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;

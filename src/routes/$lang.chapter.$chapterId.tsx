@@ -4,7 +4,7 @@ import About from "@/components/portfolio/About";
 import OriginStory from "@/components/portfolio/OriginStory";
 import Projects from "@/components/portfolio/Projects";
 import Skills from "@/components/portfolio/Skills";
-import { LanguageSwitcher } from "@/components/portfolio/LanguageSwitcher";
+import { UtilityControls } from "@/components/portfolio/UtilityControls";
 import { useLanguage } from "@/context/language-context";
 
 export const Route = createFileRoute("/$lang/chapter/$chapterId")({
@@ -36,7 +36,7 @@ function ChapterDetail() {
           <ArrowLeft className="h-4 w-4" /> {t("btn_back")}
         </Link>
 
-        <LanguageSwitcher className="pointer-events-auto" />
+        <UtilityControls className="pointer-events-auto" />
       </div>
       {View ? <View /> : <p className="p-20">404</p>}
     </main>

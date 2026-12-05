@@ -6,7 +6,7 @@ import * as THREE from "three";
  * - As the user scrolls through the 4 stages (progress 0 -> 3), the globe rotates beneath the walker's feet.
  * - The character's legs and arms swing naturally whenever the globe is rotating (and breathe gently when stopped).
  * - 4 glowing landmark beacons sit around the globe's meridian; as each beacon reaches the top under the walker,
- *   it pulses bright emerald green (`#2FBF71`).
+ *   it pulses bright emerald green (`#38A9FF`).
  */
 export default function AboutGlobe({
   activeStop,
@@ -136,14 +136,14 @@ export default function AboutGlobe({
     }
     const trailLine = new THREE.LineLoop(
       new THREE.BufferGeometry().setFromPoints(trailPts),
-      new THREE.LineBasicMaterial({ color: "#2FBF71", transparent: true, opacity: 0.65 }),
+      new THREE.LineBasicMaterial({ color: "#38A9FF", transparent: true, opacity: 0.65 }),
     );
     worldPivot.add(trailLine);
 
     // Equatorial orbital telemetry ring
     const eqRing = new THREE.Mesh(
       new THREE.RingGeometry(R + 0.42, R + 0.44, 72),
-      new THREE.MeshBasicMaterial({ color: "#2FBF71", side: THREE.DoubleSide, transparent: true, opacity: 0.25 }),
+      new THREE.MeshBasicMaterial({ color: "#38A9FF", side: THREE.DoubleSide, transparent: true, opacity: 0.25 }),
     );
     eqRing.rotation.x = Math.PI / 2.2;
     eqRing.rotation.y = 0.35;
@@ -164,7 +164,7 @@ export default function AboutGlobe({
 
       // Glowing ground pad ring
       const ringMat = new THREE.MeshBasicMaterial({
-        color: "#2FBF71",
+        color: "#38A9FF",
         side: THREE.DoubleSide,
         transparent: true,
         opacity: 0.85,
@@ -174,7 +174,7 @@ export default function AboutGlobe({
       markerHolder.add(pad);
 
       // Vertical waypoint crystal obelisk beside the path
-      const pillarMat = new THREE.MeshBasicMaterial({ color: "#2FBF71", transparent: true, opacity: 0.8 });
+      const pillarMat = new THREE.MeshBasicMaterial({ color: "#38A9FF", transparent: true, opacity: 0.8 });
       const obeliskGeo = new THREE.OctahedronGeometry(0.11, 0);
       obeliskGeo.scale(0.7, 2.2, 0.7);
       const obelisk = new THREE.Mesh(obeliskGeo, pillarMat);
@@ -196,11 +196,11 @@ export default function AboutGlobe({
     scene.add(walker);
 
     const bodyFill = new THREE.MeshBasicMaterial({ color: "#111614" });
-    const accentFill = new THREE.MeshBasicMaterial({ color: "#2FBF71" });
+    const accentFill = new THREE.MeshBasicMaterial({ color: "#38A9FF" });
     const headFill = new THREE.MeshBasicMaterial({ color: "#E8ECEA" });
     const limbFill = new THREE.MeshBasicMaterial({ color: "#1C2420" });
     const edgeWhite = new THREE.LineBasicMaterial({ color: "#E8E8E8", transparent: true, opacity: 0.65 });
-    const edgeGreen = new THREE.LineBasicMaterial({ color: "#2FBF71", transparent: true, opacity: 0.9 });
+    const edgeGreen = new THREE.LineBasicMaterial({ color: "#38A9FF", transparent: true, opacity: 0.9 });
 
     const makePart = (w: number, h: number, d: number, fill: THREE.Material, edge: THREE.Material, yOffset = 0) => {
       const g = new THREE.Group();

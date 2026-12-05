@@ -52,21 +52,21 @@
   --card-foreground: #FFFFFF;
   --popover: #141414;
   --popover-foreground: #FFFFFF;
-  --primary: #2FBF71;
+  --primary: #38A9FF;
   --primary-foreground: #000000;
-  --moss: #2FBF71;
-  --lime: #2FBF71;
+  --moss: #38A9FF;
+  --lime: #38A9FF;
   --secondary: #141414;
   --secondary-foreground: #FFFFFF;
   --muted: #141414;
   --muted-foreground: #D0D5D2;
-  --accent: #2FBF71;
+  --accent: #38A9FF;
   --accent-foreground: #000000;
   --destructive: oklch(0.62 0.22 27);
   --destructive-foreground: #FFFFFF;
   --border: #262626;
   --input: #404040;
-  --ring: #2FBF71;
+  --ring: #38A9FF;
 }
 
 .dark {
@@ -83,19 +83,19 @@
   --card-foreground: #000000;
   --popover: #EDEDED;
   --popover-foreground: #000000;
-  --primary: #2FBF71;
+  --primary: #38A9FF;
   --primary-foreground: #F5F5F5;
-  --moss: #2FBF71;
-  --lime: #1F9D58;
+  --moss: #38A9FF;
+  --lime: #1A85D6;
   --secondary: #E6E6E6;
   --secondary-foreground: #000000;
   --muted: #E6E6E6;
   --muted-foreground: #666666;
-  --accent: #2FBF71;
+  --accent: #38A9FF;
   --accent-foreground: #F5F5F5;
   --border: #DDDDDD;
   --input: #CCCCCC;
-  --ring: #2FBF71;
+  --ring: #38A9FF;
 }
 
 @layer base {
@@ -199,5 +199,16 @@ html.snap-scroll { scroll-snap-type: y mandatory; }
 .scramble-cell::before { content: attr(data-scramble-measure); visibility: hidden; }
 .scramble-cell__visual { position: absolute; top: 0; left: 50%; min-width: 100%; line-height: inherit; text-align: center; transform: translate(-50%); }
 .scramble-dud { color: var(--moss); opacity: 0.85; }
+
+/* Watch Dogs ctOS Target-Lock custom cursor: hide native OS arrow on fine pointers */
+@media (hover: hover) and (pointer: fine) {
+  html.custom-cursor-enabled,
+  html.custom-cursor-enabled *,
+  html.custom-cursor-enabled *::before,
+  html.custom-cursor-enabled *::after {
+    cursor: none !important;
+  }
+}
+
 
 

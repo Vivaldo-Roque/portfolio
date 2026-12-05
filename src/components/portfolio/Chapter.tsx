@@ -54,7 +54,7 @@ export default function Chapter({ id, index }: { id: ChapterId; index: number })
         <div className="relative z-10 mx-auto w-full max-w-5xl px-5 pb-20 sm:px-6 lg:pb-0">
           <p className="font-mono-code flex items-center gap-2.5 whitespace-nowrap text-[11px] uppercase tracking-[0.22em] text-foreground/85 sm:text-xs sm:tracking-[0.25em]">
             <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-moss" aria-hidden />
-            <ScrambleText text={`${cur.index} / 0${CHAPTERS.length} · ${t(cur.nav)}`} />
+            <ScrambleText text={`${cur.index} / 0${CHAPTERS.length + 1} · ${t(cur.nav)}`} />
           </p>
           <ScrambleText
             as="h2"

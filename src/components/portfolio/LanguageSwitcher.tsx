@@ -40,7 +40,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
             aria-pressed={isActive}
             className={`rounded-full px-2.5 py-1 transition ${
               isActive
-                ? "bg-moss font-bold text-black shadow-[0_0_10px_rgba(47,191,113,0.4)]"
+                ? "bg-moss font-bold text-black shadow-[0_0_10px_rgba(56,169,255,0.4)]"
                 : "text-white/65 hover:text-white"
             }`}
           >

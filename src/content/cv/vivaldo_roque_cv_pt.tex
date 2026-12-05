@@ -1,0 +1,152 @@
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[portuguese]{babel}
+\usepackage{tabularx}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\input{glyphtounicode}
+
+% Font options
+\usepackage[default]{lato}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\footskip}{4pt}
+
+\addtolength{\oddsidemargin}{-0.55in}
+\addtolength{\evensidemargin}{-0.55in}
+\addtolength{\textwidth}{1.1in}
+\addtolength{\topmargin}{-.6in}
+\addtolength{\textheight}{1.2in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Section formatting
+\titleformat{\section}{\large\bfseries\scshape\centering}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+
+\pdfgentounicode=1
+
+% Custom commands
+\newcommand{\resumeItem}[1]{\item\small{#1}}
+\newcommand{\resumeSubheading}[4]{
+\vspace{1pt}\item
+  \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & #2 \\
+    \textit{#3} & \textit{#4} \\
+  \end{tabular*}\vspace{-1pt}
+}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingList}{\begin{itemize}[leftmargin=0.12in, label={}, itemsep=1pt, parsep=0pt, topsep=2pt]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}\vspace{-4pt}}
+
+\begin{document}
+
+% ── CABEÇALHO ──────────────────────────────────────────────────────────────────
+\begin{center}
+  \textbf{\Huge Vivaldo Roque} \\
+  \small \textit{Engenheiro Informático | Desenvolvedor Mobile Flutter | Full Stack} \\[4pt]
+  \small Ícolo e Bengo, Angola $|$
+  +244 928 994 233 $|$
+  \href{mailto:2001vivaldo@gmail.com}{2001vivaldo@gmail.com} $|$
+  \href{https://linkedin.com/in/vivaldoroque}{linkedin.com/in/vivaldoroque}
+\end{center}
+
+% ── RESUMO PROFISSIONAL ────────────────────────────────────────────────────────
+\section{Resumo Profissional}
+Engenheiro Informático licenciado pelo ISKA e com formação avançada em Engenharia de Software pela 42 Luanda. Experiência no desenvolvimento de aplicações móveis com Flutter e Dart, com foco na criação de interfaces modernas, fluidas e centradas no utilizador.
+
+Base sólida em programação de sistemas com C e Unix, aliada ao compromisso com boas práticas de desenvolvimento, código limpo e resolução de problemas. Motivado para integrar uma equipa de desenvolvimento onde possa contribuir para a criação de soluções escaláveis e continuar a evoluir profissionalmente.
+
+
+% ── COMPETÊNCIAS-CHAVE ─────────────────────────────────────────────────────────
+\section{Competências-Chave}
+\resumeSubHeadingList
+  \resumeItem{\textbullet\ Desenvolvimento de aplicações móveis multiplataforma com \textbf{Flutter} e \textbf{Dart}, incluindo construção de UIs responsivas e integração com serviços \textbf{Firebase}.}
+  \resumeItem{\textbullet\ Programação de baixo nível em \textbf{C} e ambiente \textbf{Unix/Linux}, com domínio de gestão de memória, processos e chamadas de sistema.}
+  \resumeItem{\textbullet\ Conhecimento de arquitetura de redes e protocolos TCP/IP, certificado em \textbf{CCNA} (ITN e SRWE) pela Cisco.}
+  \resumeItem{\textbullet\ Capacidade de leitura e produção de documentação técnica em inglês.}
+  \resumeItem{\textbullet\ Metodologia de desenvolvimento rigorosa adquirida na \textbf{42 Luanda}: aprendizagem por pares, revisão de código (peer evaluation) e resolução de problemas de forma autónoma.}
+\resumeSubHeadingListEnd
+
+% ── PROJECTOS ─────────────────────────────────────────────────────────────────
+\section{Projectos}
+\resumeSubHeadingList
+
+  \resumeSubheading
+      {CFOP Trainer -- Aplicação Publicada na Google Play Store}{2023 -- Atual}
+      {Projecto Pessoal -- Flutter \& Dart}{Luanda, Angola}
+      \resumeSubHeadingList
+          \resumeItem{\textbullet\ Desenvolvimento e publicação de uma aplicação mobile de treino de algoritmos de Speedcubing (método CFOP), disponível na \textbf{Google Play Store} com múltiplos downloads por utilizadores reais.}
+          \resumeItem{\textbullet\ Gestão completa do ciclo de vida da app: desenvolvimento, testes, publicação e manutenção contínua na Play Store.}
+          \resumeItem{\textbullet\ Construção de UI interactiva com Flutter, incluindo navegação entre ecrãs, visualizações animadas e sistema de treino progressivo.}
+          \resumeItem{\textbullet\ Experiência prática com o processo de \textit{release} e conformidade com as políticas da Google Play.}
+      \resumeSubHeadingListEnd
+
+    \resumeSubheading
+      {Aplicação de E-Commerce Mobile -- Projecto de Licenciatura}{2022 -- 2023}
+      {Tese de Licenciatura -- Flutter, Dart \& Firebase}{Luanda, Angola}
+      \resumeSubHeadingList
+          \resumeItem{\textbullet\ Desenvolvimento de uma solução de comércio electrónico como projecto final de licenciatura, aprovado e defendido perante júri académico no ISKA.}
+          \resumeItem{\textbullet\ Desenvolvimento de \textbf{duas aplicações Flutter}: aplicação mobile (Android) para os clientes da loja e aplicação \textbf{web} para o painel administrativo (gestão de produtos, encomendas e utilizadores, etc).}
+          \resumeItem{\textbullet\ Utilização de \textbf{Firebase} como back-end (Authentication, Firestore e Storage), partilhado entre as duas aplicações em tempo real.}
+          \resumeItem{\textbullet\ Aplicação de princípios de arquitectura de software e design de UI/UX, com documentação técnica completa da solução.}
+      \resumeSubHeadingListEnd
+
+
+\resumeSubHeadingListEnd
+
+% ── EDUCAÇÃO ───────────────────────────────────────────────────────────────────
+\section{Educação}
+\resumeSubHeadingList
+  \resumeSubheading
+      {42 Luanda}{Luanda, Angola}
+      {Programa Intensivo de Engenharia de Software -- Common Core}{jun 2025 -- atualmente}
+
+  \resumeSubheading
+      {ISKA -- Instituto Superior Politécnico de Kangonjo}{Luanda, Angola}
+      {Licenciatura em Engenharia Informática}{fev 2019 -- jul 2023}
+\resumeSubHeadingListEnd
+
+% ── CERTIFICAÇÕES ──────────────────────────────────────────────────────────────
+\section{Certificações}
+\resumeSubHeadingList
+  \resumeItem{\textbullet\ \textbf{English for Career Development MOOC} -- Canvas Credentials / Badgr \hfill \textit{mai 2026}}
+  \resumeItem{\textbullet\ \textbf{CCNA: Switching, Routing, and Wireless Essentials (SRWE)} -- Cisco \hfill \textit{jun 2024}}
+  \resumeItem{\textbullet\ \textbf{CCNA: Introduction to Networks (ITN)} -- Cisco \hfill \textit{jan 2024}}
+\resumeSubHeadingListEnd
+
+% ── HABILIDADES ────────────────────────────────────────────────────────────────
+\section{Habilidades}
+\resumeSubHeadingList
+  \resumeItem{\textbf{Mobile}: Flutter, Dart -- desenvolvimento e publicação de aplicações multiplataforma (Android \& iOS); Firebase (Auth, Firestore, Storage)}
+  \resumeItem{\textbf{Sistemas}: C, Unix/Linux -- programação de baixo nível, processos, memória}
+  \resumeItem{\textbf{Redes}: TCP/IP, switching, routing, wireless (CCNA)}
+  \resumeItem{\textbf{Ferramentas}: Git, GitHub, VS Code, shell scripting}
+  \resumeItem{\textbf{Metodologias}: Peer programming, code review, resolução autónoma de problemas (42 Luanda)}
+  \resumeItem{\textbf{Soft skills}: Comunicação efectiva, trabalho em equipa, pensamento crítico, aprendizagem contínua}
+\resumeSubHeadingListEnd
+
+% ── LÍNGUAS ────────────────────────────────────────────────────────────────────
+\section{Línguas}
+\resumeSubHeadingList
+  \resumeItem{\textbullet\ \textbf{Português} -- Nativo}
+  \resumeItem{\textbullet\ \textbf{Inglês} -- Intermédio (B1/B2) -- certificado English for Career Development}
+\resumeSubHeadingListEnd
+
+\end{document}

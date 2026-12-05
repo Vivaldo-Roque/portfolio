@@ -2,6 +2,7 @@ import { Outlet, Link, createRootRoute, useRouter } from "@tanstack/react-router
 import { useEffect } from "react";
 import { LanguageProvider } from "@/context/language-context";
 import { SoundProvider } from "@/context/sound-context";
+import TargetCursor from "@/components/portfolio/TargetCursor";
 
 function NotFoundComponent() {
   return (
@@ -74,6 +75,7 @@ function RootComponent() {
   return (
     <LanguageProvider>
       <SoundProvider>
+        <TargetCursor />
         <Outlet />
       </SoundProvider>
     </LanguageProvider>

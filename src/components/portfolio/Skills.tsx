@@ -193,7 +193,7 @@ export default function Skills() {
                           onClick={() => setSelectedId(sk.id)}
                           className={`group flex items-start gap-3.5 rounded-xl border p-4 text-left transition ${
                             isSelected
-                              ? "border-moss bg-black shadow-[0_0_25px_-8px_rgba(47,191,113,0.45)]"
+                              ? "border-moss bg-black shadow-[0_0_25px_-8px_rgba(56,169,255,0.45)]"
                               : "border-border bg-black/50 hover:border-input hover:bg-black/80"
                           }`}
                         >

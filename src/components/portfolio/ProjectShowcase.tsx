@@ -16,7 +16,7 @@ import {
   Film,
 } from "lucide-react";
 import { Github } from "@/components/portfolio/BrandIcons";
-import { LanguageSwitcher } from "@/components/portfolio/LanguageSwitcher";
+import { UtilityControls } from "@/components/portfolio/UtilityControls";
 import { type Scene, type ShowcaseProject } from "@/lib/projects";
 import { useLanguage } from "@/context/language-context";
 
@@ -596,7 +596,7 @@ export default function ProjectShowcase({
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
-          <LanguageSwitcher />
+          <UtilityControls />
           {hasScenes && (
             <button
               onClick={() => setAuto((a) => !a)}

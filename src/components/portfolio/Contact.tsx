@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import { useRef, useState } from "react";
 import { MapPin, Mail, Phone, Send } from "lucide-react";
-import circuitLeaf from "@/assets/circuit-leaf.jpg";
 import { PROFILE, SOCIAL_LINKS } from "@/config/profile";
 import { useLanguage } from "@/context/language-context";
 import { ScrambleText, useScrambleSection } from "./ScrambleText";
@@ -41,17 +40,6 @@ export default function Contact() {
       className="relative overflow-hidden py-32"
       aria-label="Contact"
     >
-      <div className="absolute inset-0" aria-hidden>
-        <img
-          src={circuitLeaf}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          className="h-full w-full object-cover opacity-[0.08]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/70 to-background" />
-      </div>
-
       <div className="relative mx-auto max-w-6xl px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -65,7 +53,7 @@ export default function Contact() {
               className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-moss"
               aria-hidden
             />
-            <ScrambleText className="block" text="chapter_05" />
+            <ScrambleText className="block" text={`05 / 05 · ${t("navcontact")}`} />
           </p>
           <ScrambleText
             as="h2"

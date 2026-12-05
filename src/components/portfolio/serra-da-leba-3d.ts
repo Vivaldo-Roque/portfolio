@@ -209,28 +209,28 @@ export function buildPhotoAccurateLowPoly(img: HTMLImageElement): THREE.Group {
 
     if (isCloud) {
       const cloudIntensity = THREE.MathUtils.clamp((luma - 0.5) * 2.1, 0.2, 1);
-      fr = (0.16 + cloudIntensity * 0.4) * shade;
-      fg = (0.19 + cloudIntensity * 0.45) * shade;
-      fb = (0.18 + cloudIntensity * 0.42) * shade;
+      fr = (0.14 + cloudIntensity * 0.36) * shade;
+      fg = (0.19 + cloudIntensity * 0.44) * shade;
+      fb = (0.26 + cloudIntensity * 0.56) * shade;
     } else if (isSkyZone) {
       const horizonGlow = Math.pow(Math.max(0, 1 - (v - 0.58) / 0.42), 1.5);
-      fr = 0.008 + horizonGlow * 0.03;
-      fg = 0.012 + horizonGlow * 0.07;
-      fb = 0.012 + horizonGlow * 0.05;
+      fr = 0.008 + horizonGlow * 0.024;
+      fg = 0.015 + horizonGlow * 0.058;
+      fb = 0.028 + horizonGlow * 0.115;
     } else if (isRockOrRoadWall) {
       const rockBright = Math.pow(luma, 0.8) * shade;
-      fr = 0.12 + rockBright * 0.7;
-      fg = 0.14 + rockBright * 0.76;
-      fb = 0.13 + rockBright * 0.72;
+      fr = 0.11 + rockBright * 0.64;
+      fg = 0.14 + rockBright * 0.72;
+      fb = 0.18 + rockBright * 0.82;
     } else if (isLushVegetation) {
       const canopy = Math.pow(luma, 1.1) * shade;
-      fr = 0.008 + canopy * 0.05;
-      fg = 0.03 + canopy * 0.24;
-      fb = 0.018 + canopy * 0.11;
+      fr = 0.008 + canopy * 0.045;
+      fg = 0.022 + canopy * 0.135;
+      fb = 0.042 + canopy * 0.28;
     } else {
-      fr = 0.06 + luma * 0.24;
-      fg = 0.1 + luma * 0.32;
-      fb = 0.09 + luma * 0.27;
+      fr = 0.05 + luma * 0.2;
+      fg = 0.09 + luma * 0.29;
+      fb = 0.13 + luma * 0.39;
     }
 
     const facetBoost = 0.92 + hash(i * 5.3) * 0.18;
@@ -284,7 +284,7 @@ export function buildPhotoAccurateLowPoly(img: HTMLImageElement): THREE.Group {
   group.add(
     new THREE.LineSegments(
       grayWireGeo,
-      new THREE.LineBasicMaterial({ color: "#38423d", transparent: true, opacity: 0.24 }),
+      new THREE.LineBasicMaterial({ color: "#2d3f54", transparent: true, opacity: 0.26 }),
     ),
   );
 
@@ -293,7 +293,7 @@ export function buildPhotoAccurateLowPoly(img: HTMLImageElement): THREE.Group {
   group.add(
     new THREE.LineSegments(
       greenWireGeo,
-      new THREE.LineBasicMaterial({ color: "#2FBF71", transparent: true, opacity: 0.36 }),
+      new THREE.LineBasicMaterial({ color: "#38A9FF", transparent: true, opacity: 0.36 }),
     ),
   );
 
@@ -372,11 +372,11 @@ export function buildPhotoAccurateLowPoly(img: HTMLImageElement): THREE.Group {
     buildRibbon(
       roadPts.map((p) => new THREE.Vector3(p.x, p.y, p.z - 0.01)),
       0.42,
-      "#2FBF71",
+      "#38A9FF",
       0.16,
     ),
   );
-  group.add(buildRibbon(roadPts, 0.14, "#2FBF71", 0.95));
+  group.add(buildRibbon(roadPts, 0.14, "#38A9FF", 0.95));
 
   group.add(
     new THREE.Line(
@@ -413,7 +413,7 @@ export function buildPhotoAccurateLowPoly(img: HTMLImageElement): THREE.Group {
     ),
     new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(chute2),
-      new THREE.LineBasicMaterial({ color: "#2FBF71", transparent: true, opacity: 0.35 }),
+      new THREE.LineBasicMaterial({ color: "#38A9FF", transparent: true, opacity: 0.35 }),
     ),
   );
 

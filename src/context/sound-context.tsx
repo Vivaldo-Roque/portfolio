@@ -13,6 +13,7 @@ type SoundContextValue = {
   toggleMute: () => void;
   playClick: () => void;
   playHover: () => void;
+  playLock: () => void;
   playScrollTick: () => void;
   playGlitch: () => void;
 };
@@ -29,6 +30,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
   const ctxRef = useRef<AudioContext | null>(null);
   const lastHoverRef = useRef(0);
+  const lastLockRef = useRef(0);
   const lastGlitchRef = useRef(0);
   const mutedRef = useRef(muted);
   const ambientNodesRef = useRef<{
@@ -52,6 +54,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     }
     if (ctxRef.current.state === "suspended") {
       void ctxRef.current.resume().catch(() => {});
+      return null;
     }
     return ctxRef.current;
   }, []);
@@ -110,18 +113,36 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   // Unlock AudioContext & start cinematic ambient pad on first user gesture
   useEffect(() => {
     const unlock = () => {
-      if (!mutedRef.current) {
-        const ctx = getAudioContext();
-        if (ctx) startAmbientTheme(ctx);
+      if (mutedRef.current) return;
+      if (!ctxRef.current) {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtx) return;
+        ctxRef.current = new AudioCtx();
+      }
+      const ctx = ctxRef.current;
+      if (ctx.state === "suspended") {
+        void ctx
+          .resume()
+          .then(() => {
+            if (!mutedRef.current) startAmbientTheme(ctx);
+          })
+          .catch(() => {});
+      } else if (ctx.state === "running") {
+        startAmbientTheme(ctx);
+        cleanup();
       }
     };
-    window.addEventListener("pointerdown", unlock, { once: true, passive: true });
-    window.addEventListener("keydown", unlock, { once: true, passive: true });
-    return () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
+
+    const events = ["pointerdown", "mousedown", "keydown", "touchstart"] as const;
+    const cleanup = () => {
+      events.forEach((ev) => window.removeEventListener(ev, unlock));
     };
-  }, [getAudioContext, startAmbientTheme]);
+
+    events.forEach((ev) => window.addEventListener(ev, unlock, { passive: true }));
+    return cleanup;
+  }, [startAmbientTheme]);
 
   const playClick = useCallback(() => {
     const ctx = getAudioContext();
@@ -171,6 +192,53 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     osc.stop(now + 0.03);
   }, [getAudioContext]);
 
+  const playLock = useCallback(() => {
+    const nowMs = performance.now();
+    if (nowMs - lastLockRef.current < 65) return;
+    lastLockRef.current = nowMs;
+    lastHoverRef.current = nowMs;
+
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+
+    // Watch Dogs Profiler crisp digital target-lock chirp (two-step acquire + lock)
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1850, now);
+    filter.Q.setValueAtTime(1.4, now);
+
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = "triangle";
+    osc1.frequency.setValueAtTime(920, now);
+    osc1.frequency.exponentialRampToValueAtTime(1480, now + 0.026);
+    gain1.gain.setValueAtTime(0.001, now);
+    gain1.gain.linearRampToValueAtTime(0.095, now + 0.004);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(1960, now + 0.024);
+    osc2.frequency.exponentialRampToValueAtTime(2340, now + 0.068);
+    gain2.gain.setValueAtTime(0.001, now + 0.024);
+    gain2.gain.linearRampToValueAtTime(0.075, now + 0.029);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.072);
+
+    osc1.connect(gain1);
+    gain1.connect(filter);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    filter.connect(ctx.destination);
+
+    osc1.start(now);
+    osc1.stop(now + 0.035);
+    osc2.start(now + 0.024);
+    osc2.stop(now + 0.075);
+  }, [getAudioContext]);
+
   const playScrollTick = useCallback(() => {
     // Scroll sound disabled to keep scrolling smooth and distraction-free
   }, []);
@@ -210,9 +278,29 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       if (next) {
         ambientNodesRef.current?.stop();
       } else {
-        const ctx = getAudioContext();
-        if (ctx) startAmbientTheme(ctx);
-        setTimeout(() => playClick(), 0);
+        if (!ctxRef.current) {
+          const AudioCtx =
+            window.AudioContext ||
+            (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+          if (AudioCtx) ctxRef.current = new AudioCtx();
+        }
+        const ctx = ctxRef.current;
+        if (ctx) {
+          if (ctx.state === "suspended") {
+            void ctx
+              .resume()
+              .then(() => {
+                if (!mutedRef.current) {
+                  startAmbientTheme(ctx);
+                  playClick();
+                }
+              })
+              .catch(() => {});
+          } else {
+            startAmbientTheme(ctx);
+            setTimeout(() => playClick(), 0);
+          }
+        }
       }
       return next;
     });
@@ -247,7 +335,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
   return (
     <SoundContext.Provider
-      value={{ muted, toggleMute, playClick, playHover, playScrollTick, playGlitch }}
+      value={{ muted, toggleMute, playClick, playHover, playLock, playScrollTick, playGlitch }}
     >
       {children}
     </SoundContext.Provider>
