@@ -228,29 +228,29 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     const now = ctx.currentTime;
     const filter = ctx.createBiquadFilter();
     filter.type = "bandpass";
-    filter.frequency.setValueAtTime(1550, now);
-    filter.Q.setValueAtTime(3.2, now);
+    filter.frequency.setValueAtTime(1450, now);
+    filter.Q.setValueAtTime(1.4, now);
     filter.connect(ctx.destination);
 
     // 3 soft, short digital micro-ticks for a subtle data-scramble texture
-    const steps = [0, 0.024, 0.048];
+    const steps = [0, 0.028, 0.056];
     const freqs = [1180, 1640, 1320];
     steps.forEach((offset, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freqs[idx], now + offset);
-      osc.frequency.exponentialRampToValueAtTime(freqs[idx] * 0.72, now + offset + 0.018);
+      osc.frequency.exponentialRampToValueAtTime(freqs[idx] * 0.72, now + offset + 0.024);
 
-      gain.gain.setValueAtTime(0.0008, now + offset);
-      gain.gain.linearRampToValueAtTime(0.013, now + offset + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.0005, now + offset + 0.02);
+      gain.gain.setValueAtTime(0.001, now + offset);
+      gain.gain.linearRampToValueAtTime(0.055, now + offset + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + offset + 0.028);
 
       osc.connect(gain);
       gain.connect(filter);
 
       osc.start(now + offset);
-      osc.stop(now + offset + 0.022);
+      osc.stop(now + offset + 0.03);
     });
   }, [getAudioContext]);
 

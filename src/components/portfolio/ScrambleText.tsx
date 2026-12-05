@@ -25,6 +25,7 @@ export class TextScrambler {
   private queue: QueueItem[] = [];
   private frameRequest = 0;
   private lastTickAt = 0;
+  private lastRenderAt = 0;
   private elapsedMs = 0;
   private resolve: (() => void) | null = null;
 
@@ -52,6 +53,7 @@ export class TextScrambler {
     cancelAnimationFrame(this.frameRequest);
     const now = performance.now();
     this.lastTickAt = now;
+    this.lastRenderAt = 0;
     this.elapsedMs = 0;
     this.update(now);
     return promise;
@@ -61,6 +63,24 @@ export class TextScrambler {
     const dt = Math.max(0, now - this.lastTickAt);
     this.lastTickAt = now;
     this.elapsedMs += dt;
+
+    // Throttle DOM innerHTML rebuilds to ~35fps (matches CHAR_HOLD_MS) to avoid layout thrashing
+    if (this.lastRenderAt > 0 && now - this.lastRenderAt < 28) {
+      let allDone = true;
+      for (let i = 0, n = this.queue.length; i < n; i++) {
+        const item = this.queue[i];
+        if (!/\s/.test(item.to) && this.elapsedMs < item.end) {
+          allDone = false;
+          break;
+        }
+      }
+      if (!allDone) {
+        this.frameRequest = requestAnimationFrame(this.update);
+        return;
+      }
+    }
+    this.lastRenderAt = now;
+
     let complete = 0;
     const buf = createBuffer();
 
@@ -194,6 +214,7 @@ export function useScrambleSection(
     let isActive = false;
     let runId = 0;
     let hasCheckedOnce = false;
+    let checkRaf = 0;
 
     const reset = () => {
       timers.forEach((t) => window.clearTimeout(t));
@@ -251,12 +272,21 @@ export function useScrambleSection(
       hasCheckedOnce = true;
     };
 
+    const scheduleCheck = () => {
+      if (checkRaf) return;
+      checkRaf = requestAnimationFrame(() => {
+        checkRaf = 0;
+        check();
+      });
+    };
+
     check();
-    window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
+    window.addEventListener("scroll", scheduleCheck, { passive: true });
+    window.addEventListener("resize", scheduleCheck);
     return () => {
-      window.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
+      if (checkRaf) cancelAnimationFrame(checkRaf);
+      window.removeEventListener("scroll", scheduleCheck);
+      window.removeEventListener("resize", scheduleCheck);
       runId += 1;
       reset();
     };

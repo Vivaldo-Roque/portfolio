@@ -229,6 +229,7 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      measureSlotDom();
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -288,7 +289,6 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
     window.addEventListener("resize", measureSlotDom);
 
     const updateCardSlotCache = () => {
-      measureSlotDom();
       const vh = window.innerHeight || 1;
       const vw = window.innerWidth || 1;
       techRig.getWorldPosition(rigWorldPos);
@@ -305,8 +305,11 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
 
     const tick = () => {
       raf = requestAnimationFrame(tick);
-      const t = reduced ? 0 : clock.getElapsedTime();
       const vh = window.innerHeight || 1;
+      if (window.scrollY > vh * 4.85) {
+        return;
+      }
+      const t = reduced ? 0 : clock.getElapsedTime();
       const targetProgress = Math.max(0, Math.min(4, window.scrollY / vh));
       smoothProgress += (targetProgress - smoothProgress) * 0.068;
       const sp = smoothProgress;
@@ -424,11 +427,18 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
       const k = smoothstep01(0.78, 0.98, activeE);
       const applyCardTransform = (el: HTMLDivElement | null, isCompact: boolean) => {
         if (!el) return;
+        if (k < 0.005) {
+          if (el.style.visibility !== "hidden") {
+            el.style.opacity = "0";
+            el.style.visibility = "hidden";
+          }
+          return;
+        }
         el.style.opacity = String(k);
         el.style.transform = isCompact
           ? `perspective(700px) rotateX(${(1 - k) * 18}deg) scale(${0.78 + 0.22 * k})`
           : `perspective(900px) rotateY(${(1 - k) * -18}deg) scale(${0.72 + 0.28 * k})`;
-        el.style.visibility = k < 0.005 ? "hidden" : "visible";
+        el.style.visibility = "visible";
         if (el.dataset.chapter !== String(displayChapter)) {
           el.dataset.chapter = String(displayChapter);
         }
