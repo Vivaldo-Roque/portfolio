@@ -101,13 +101,16 @@ export function resolveProjectImage(img?: string, folderPath?: string): string {
   if (!img) return "";
   const trimmed = img.trim();
   if (!trimmed) return "";
+  const base = import.meta.env.BASE_URL;
   if (
-    trimmed.startsWith("/") ||
     trimmed.startsWith("http://") ||
     trimmed.startsWith("https://") ||
     trimmed.startsWith("data:")
   ) {
     return trimmed;
+  }
+  if (trimmed.startsWith("/")) {
+    return trimmed.startsWith(base) ? trimmed : `${base}${trimmed.slice(1)}`;
   }
 
   // Clean leading "./" if the user wrote "./cover.png"
@@ -128,7 +131,7 @@ export function resolveProjectImage(img?: string, folderPath?: string): string {
     }
   }
 
-  return `/img/works/${cleanName}`;
+  return `${base}img/works/${cleanName}`;
 }
 
 /**
@@ -271,5 +274,3 @@ export function localizeProject(raw: Project, language: "pt" | "en"): Project {
     }),
   };
 }
-
-

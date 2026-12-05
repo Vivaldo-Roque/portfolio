@@ -1,5 +1,7 @@
 import { Github, Linkedin, Twitter } from "@/components/portfolio/BrandIcons";
 
+const BASE = import.meta.env.BASE_URL;
+
 /**
  * ============================================================================
  * CONFIGURAÇÃO CENTRAL DO PERFIL (Single Source of Truth)
@@ -18,14 +20,13 @@ export const PROFILE = {
   whatsappUrl: "https://wa.me/244928994233",
   locationShort: "Sequele · Ícolo e Bengo, Angola",
   locationFull: "Angola, Ícolo e Bengo, Sequele",
-  locationMapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=Angola,+Ícolo+e+Bengo,+Sequele",
+  locationMapsUrl: "https://www.google.com/maps/search/?api=1&query=Angola,+Ícolo+e+Bengo,+Sequele",
   githubUrl: "https://github.com/Vivaldo-Roque/",
   linkedinUrl: "https://www.linkedin.com/in/vivaldoroque/",
   twitterUrl: "https://twitter.com/vivaldo_roque",
   cv: {
-    pt: "/cv/vivaldo_roque_cv_pt.pdf",
-    en: "/cv/vivaldo_roque_cv_en.pdf",
+    pt: `${BASE}cv/vivaldo_roque_cv_pt.pdf`,
+    en: `${BASE}cv/vivaldo_roque_cv_en.pdf`,
   },
 } as const;
 
@@ -34,8 +35,6 @@ export const SOCIAL_LINKS = [
   { label: "LinkedIn", href: PROFILE.linkedinUrl, Icon: Linkedin },
   { label: "Twitter", href: PROFILE.twitterUrl, Icon: Twitter },
 ] as const;
-
-const BASE = import.meta.env.BASE_URL;
 
 export const PRELOAD_IMAGES = [
   `${BASE}img/header.jpg`,

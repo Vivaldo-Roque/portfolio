@@ -168,7 +168,7 @@ function JourneyStop({
 }
 
 export default function About() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [activeStop, setActiveStop] = useState(0);
 
   // Enable forced slide scroll-snap ONLY while viewing the hologram;
@@ -236,9 +236,7 @@ export default function About() {
   const current = stops[activeStop] || stops[0];
 
   const scrollToStop = (id: string) => {
-    document
-      .getElementById(`stop-${id}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById(`stop-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
@@ -261,82 +259,87 @@ export default function About() {
       </div>
 
       {/* Normal scrolling resumes from here */}
-      <div data-about-snap-stop="true" className="snap-target relative mx-auto max-w-4xl px-4 sm:px-6">
+      <div
+        data-about-snap-stop="true"
+        className="snap-target relative mx-auto max-w-4xl px-4 sm:px-6"
+      >
         {/* Centered Single-Column Narrative Expedition */}
         <div>
-            <div className="flex min-h-[60vh] flex-col justify-center pb-12 pt-10 sm:pt-14">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                <img
-                  src={portrait}
-                  alt={PROFILE.fullName}
-                  className="h-24 w-24 shrink-0 rounded-2xl border border-input object-cover object-[50%_20%] sm:h-28 sm:w-28"
-                  style={{ filter: "grayscale(0.25) contrast(1.06)" }}
-                />
-                <div>
-                  <p className="font-mono-code flex items-center gap-2.5 text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-moss" />
-                    01 / 04 · {t("about_title_pre")} {t("about_title_gradient")}
-                  </p>
-                  <h2 className="font-display mt-2 text-3xl font-bold leading-[0.98] tracking-tight text-white sm:text-5xl">
-                    {PROFILE.fullName}
-                  </h2>
-                  <p className="mt-3 max-w-xl text-base text-foreground/90 sm:text-lg">
-                    {t("about_me_p1")}
-                  </p>
-                </div>
+          <div className="flex min-h-[60vh] flex-col justify-center pb-12 pt-10 sm:pt-14">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+              <img
+                src={portrait}
+                alt={PROFILE.fullName}
+                className="h-24 w-24 shrink-0 rounded-2xl border border-input object-cover object-[50%_20%] sm:h-28 sm:w-28"
+                style={{ filter: "grayscale(0.25) contrast(1.06)" }}
+              />
+              <div>
+                <p className="font-mono-code flex items-center gap-2.5 text-xs uppercase tracking-[0.25em] text-muted-foreground">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-moss" />
+                  01 / 04 · {t("about_title_pre")} {t("about_title_gradient")}
+                </p>
+                <h2 className="font-display mt-2 text-3xl font-bold leading-[0.98] tracking-tight text-white sm:text-5xl">
+                  {PROFILE.fullName}
+                </h2>
+                <p className="mt-3 max-w-xl text-base text-foreground/90 sm:text-lg">
+                  {t("about_me_p1")}
+                </p>
               </div>
-
-              {/* Quick summary stats bar — removed */}
-
-              <button
-                type="button"
-                onClick={() => scrollToStop("roots")}
-                className="font-mono-code mt-10 inline-flex w-fit items-center gap-2 text-xs uppercase tracking-[0.25em] text-moss transition hover:text-white"
-              >
-                {t("about_walk_btn")}
-                <ArrowDown className="h-4 w-4 animate-bounce" />
-              </button>
             </div>
 
-            {/* The 4 Interactive Stops */}
-            {stops.map((s, idx) => (
-              <JourneyStop
-                key={s.id}
-                stop={s}
-                index={idx}
-                total={stops.length}
-                onActive={setActiveStop}
-              />
-            ))}
+            {/* Quick summary stats bar — removed */}
 
-            {/* Closing CTA card */}
-            <div className="my-14 rounded-2xl border border-input bg-surface/80 p-6 backdrop-blur-md sm:my-20 sm:p-10">
-              <p className="font-mono-code flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-moss">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-moss" />
-                {t("about_next_stop_eyebrow")}
-              </p>
-              <h3 className="font-display mt-3 text-2xl font-bold text-white sm:text-4xl">
-                {t("about_next_stop_title")}
-              </h3>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link
-                  to="/chapter/$chapterId"
-                  params={{ chapterId: "work" }}
-                  className="font-mono-code inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-semibold uppercase tracking-widest text-black transition hover:bg-white/90 sm:px-6"
-                >
-                  {t("about_next_stop_btn")}
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-                <a
-                  href="/#contact"
-                  className="font-mono-code inline-flex items-center gap-2 rounded-full border border-input px-5 py-3 text-xs uppercase tracking-widest text-foreground transition hover:border-moss hover:text-moss sm:px-6"
-                >
-                  {t("btn_contact_me")}
-                </a>
-              </div>
+            <button
+              type="button"
+              onClick={() => scrollToStop("roots")}
+              className="font-mono-code mt-10 inline-flex w-fit items-center gap-2 text-xs uppercase tracking-[0.25em] text-moss transition hover:text-white"
+            >
+              {t("about_walk_btn")}
+              <ArrowDown className="h-4 w-4 animate-bounce" />
+            </button>
+          </div>
+
+          {/* The 4 Interactive Stops */}
+          {stops.map((s, idx) => (
+            <JourneyStop
+              key={s.id}
+              stop={s}
+              index={idx}
+              total={stops.length}
+              onActive={setActiveStop}
+            />
+          ))}
+
+          {/* Closing CTA card */}
+          <div className="my-14 rounded-2xl border border-input bg-surface/80 p-6 backdrop-blur-md sm:my-20 sm:p-10">
+            <p className="font-mono-code flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-moss">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-moss" />
+              {t("about_next_stop_eyebrow")}
+            </p>
+            <h3 className="font-display mt-3 text-2xl font-bold text-white sm:text-4xl">
+              {t("about_next_stop_title")}
+            </h3>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                to="/$lang/chapter/$chapterId"
+                params={{ lang: language, chapterId: "work" }}
+                className="font-mono-code inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-semibold uppercase tracking-widest text-black transition hover:bg-white/90 sm:px-6"
+              >
+                {t("about_next_stop_btn")}
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/$lang"
+                params={{ lang: language }}
+                hash="contact"
+                className="font-mono-code inline-flex items-center gap-2 rounded-full border border-input px-5 py-3 text-xs uppercase tracking-widest text-foreground transition hover:border-moss hover:text-moss sm:px-6"
+              >
+                {t("btn_contact_me")}
+              </Link>
             </div>
           </div>
         </div>
+      </div>
     </section>
   );
 }

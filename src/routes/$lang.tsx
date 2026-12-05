@@ -1,16 +1,21 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet, redirect } from "@tanstack/react-router";
 import { useEffect } from "react";
 import i18n, { SUPPORTED_LANGUAGES } from "@/lib/i18n";
 
 const SUPPORTED = SUPPORTED_LANGUAGES as readonly string[];
 
 export const Route = createFileRoute("/$lang")({
-  beforeLoad: ({ params }) => {
-    if (!SUPPORTED.includes(params.lang)) {
-      // Unknown lang segment — redirect to detected/saved language at root
-      const saved = localStorage.getItem("portfolio_lang")?.slice(0, 2) ?? "en";
-      const lang = SUPPORTED.includes(saved) ? saved : "en";
-      throw redirect({ to: "/$lang", params: { lang }, replace: true });
+  beforeLoad: async ({ params, location }) => {
+    const lower = params.lang.toLowerCase();
+    if (!SUPPORTED.includes(lower)) {
+      throw notFound();
+    }
+    if (params.lang !== lower) {
+      const hash = location.hash ? location.hash.replace(/^#/, "") : undefined;
+      throw redirect({ to: "/$lang", params: { lang: lower }, hash, replace: true });
+    }
+    if (i18n.language?.slice(0, 2).toLowerCase() !== lower) {
+      await i18n.changeLanguage(lower);
     }
   },
   component: LangLayout,

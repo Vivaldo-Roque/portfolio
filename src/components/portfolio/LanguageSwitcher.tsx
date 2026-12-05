@@ -1,26 +1,48 @@
 import { useLanguage } from "@/context/language-context";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useLocation, useNavigate, useParams } from "@tanstack/react-router";
 
 /**
  * Reusable PT | EN Language Switcher Pill used across FloatingNav,
  * ChapterDetail, and ProjectShowcase.
- * When inside a /$lang route, also updates the URL to reflect the new language.
+ * Updates both i18n and the /$lang segment in the URL while preserving hash/subroutes.
  */
 export function LanguageSwitcher({ className = "" }: { className?: string }) {
   const { language, setLanguage } = useLanguage();
   const navigate = useNavigate();
-  // useParams returns {} if we're not inside a $lang route — safe to call unconditionally
-  const params = useParams({ strict: false }) as { lang?: string };
+  const location = useLocation();
+  // useParams returns {} if we're not inside a parameterized route — safe to call unconditionally
+  const params = useParams({ strict: false }) as {
+    lang?: string;
+    chapterId?: string;
+    projectId?: string;
+  };
 
   const handleSwitch = (lang: "pt" | "en") => {
     setLanguage(lang);
-    // If the current URL has a $lang segment, replace it
-    if (params.lang && params.lang !== lang) {
-      navigate({
-        // Replace only the lang param; keep the rest of the path intact
-        params: (prev) => ({ ...prev, lang }),
-        replace: true,
-      });
+    if (params.lang !== lang) {
+      const hash = location.hash ? location.hash.replace(/^#/, "") : undefined;
+      if (params.projectId) {
+        navigate({
+          to: "/$lang/projects/$projectId",
+          params: { lang, projectId: params.projectId },
+          hash,
+          replace: true,
+        });
+      } else if (params.chapterId) {
+        navigate({
+          to: "/$lang/chapter/$chapterId",
+          params: { lang, chapterId: params.chapterId },
+          hash,
+          replace: true,
+        });
+      } else {
+        navigate({
+          to: "/$lang",
+          params: { lang },
+          hash,
+          replace: true,
+        });
+      }
     }
   };
 

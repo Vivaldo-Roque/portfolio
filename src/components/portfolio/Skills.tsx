@@ -321,8 +321,8 @@ export default function Skills() {
                           {selectedSkill.relatedProjects.map((rp) => (
                             <Link
                               key={rp.id}
-                              to="/projects/$projectId"
-                              params={{ projectId: rp.id }}
+                              to="/$lang/projects/$projectId"
+                              params={{ lang: language, projectId: rp.id }}
                               className="group flex items-center justify-between rounded-xl border border-border bg-black/80 px-3.5 py-2.5 text-xs text-white transition hover:border-moss"
                             >
                               <span className="font-display font-semibold group-hover:text-moss">
@@ -347,8 +347,8 @@ export default function Skills() {
 
                     <div className="mt-6 border-t border-border pt-4">
                       <Link
-                        to="/chapter/$chapterId"
-                        params={{ chapterId: "work" }}
+                        to="/$lang/chapter/$chapterId"
+                        params={{ lang: language, chapterId: "work" }}
                         className="font-mono-code flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-black transition hover:bg-white/90"
                       >
                         <Compass className="h-3.5 w-3.5" />

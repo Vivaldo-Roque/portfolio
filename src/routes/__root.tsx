@@ -56,9 +56,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Algo correu mal
-        </h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">Algo correu mal</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Podes tentar recarregar ou voltar ao início.
         </p>
@@ -73,7 +71,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             Tentar novamente
           </button>
           <a
-            href="/"
+            href={import.meta.env.BASE_URL}
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Início

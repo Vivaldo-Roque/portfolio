@@ -19,7 +19,7 @@ import { Project, ProjectTier, projects } from "@/lib/projects";
 import { useLanguage } from "../../context/language-context";
 
 function ProjectCard({ p, i }: { p: Project; i: number }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const isField = p.tier !== "lab";
 
   return (
@@ -32,8 +32,8 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
       className="group glass relative flex flex-col overflow-hidden rounded-2xl border border-border transition duration-300 hover:-translate-y-1 hover:border-moss/60"
     >
       <Link
-        to="/projects/$projectId"
-        params={{ projectId: p.id }}
+        to="/$lang/projects/$projectId"
+        params={{ lang: language, projectId: p.id }}
         aria-label={`Open ${p.name} showcase`}
         className="relative block aspect-[16/10] w-full overflow-hidden border-b border-border bg-black text-left"
       >
@@ -106,8 +106,8 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
         {/* Action buttons */}
         <div className="mt-5 flex flex-wrap items-center gap-2 pt-1">
           <Link
-            to="/projects/$projectId"
-            params={{ projectId: p.id }}
+            to="/$lang/projects/$projectId"
+            params={{ lang: language, projectId: p.id }}
             className="font-mono-code inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-black transition hover:bg-white/90"
           >
             <Play className="h-3.5 w-3.5" />
@@ -134,7 +134,7 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
 
 /** Compact horizontal row used by the "list" view. */
 function ProjectRow({ p, i }: { p: Project; i: number }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const isField = p.tier !== "lab";
   return (
     <motion.article
@@ -145,8 +145,8 @@ function ProjectRow({ p, i }: { p: Project; i: number }) {
       className="group glass flex flex-col overflow-hidden rounded-2xl border border-border transition hover:border-moss/60 sm:flex-row"
     >
       <Link
-        to="/projects/$projectId"
-        params={{ projectId: p.id }}
+        to="/$lang/projects/$projectId"
+        params={{ lang: language, projectId: p.id }}
         aria-label={`Open ${p.name} showcase`}
         className="relative block aspect-[16/10] w-full shrink-0 overflow-hidden bg-black sm:w-60"
       >
@@ -196,8 +196,8 @@ function ProjectRow({ p, i }: { p: Project; i: number }) {
       </div>
       <div className="flex items-center gap-2 p-4 pt-0 sm:flex-col sm:items-stretch sm:justify-center sm:p-5">
         <Link
-          to="/projects/$projectId"
-          params={{ projectId: p.id }}
+          to="/$lang/projects/$projectId"
+          params={{ lang: language, projectId: p.id }}
           className="font-mono-code inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-black transition hover:bg-white/90"
         >
           <Play className="h-3.5 w-3.5" />

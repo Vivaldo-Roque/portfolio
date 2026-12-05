@@ -14,10 +14,30 @@ export const CHAPTERS: { id: ChapterId; index: string; nav: string }[] = [
 ];
 
 const KEYS: Record<ChapterId, { chapter: string; pre: string; grad: string; sub: string }> = {
-  about: { chapter: "about_chapter", pre: "about_title_pre", grad: "about_title_gradient", sub: "about_me_p1" },
-  origin: { chapter: "origin_chapter", pre: "origin_title_pre", grad: "origin_title_gradient", sub: "origin_subtitle" },
-  work: { chapter: "works_chapter", pre: "works_title_pre", grad: "works_title_gradient", sub: "works_subtitle" },
-  skills: { chapter: "skills_chapter", pre: "skills_title_pre", grad: "skills_title_gradient", sub: "skills_subtitle" },
+  about: {
+    chapter: "about_chapter",
+    pre: "about_title_pre",
+    grad: "about_title_gradient",
+    sub: "about_me_p1",
+  },
+  origin: {
+    chapter: "origin_chapter",
+    pre: "origin_title_pre",
+    grad: "origin_title_gradient",
+    sub: "origin_subtitle",
+  },
+  work: {
+    chapter: "works_chapter",
+    pre: "works_title_pre",
+    grad: "works_title_gradient",
+    sub: "works_subtitle",
+  },
+  skills: {
+    chapter: "skills_chapter",
+    pre: "skills_title_pre",
+    grad: "skills_title_gradient",
+    sub: "skills_subtitle",
+  },
 };
 
 /**
@@ -29,7 +49,7 @@ const KEYS: Record<ChapterId, { chapter: string; pre: string; grad: string; sub:
  */
 export default function Chapter({ id, index }: { id: ChapterId; index: number }) {
   const slotRef = useRef<HTMLDivElement>(null);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const k = KEYS[id];
   const cur = CHAPTERS[index];
 
@@ -67,8 +87,8 @@ export default function Chapter({ id, index }: { id: ChapterId; index: number })
             className="mt-4 max-w-xl text-sm leading-relaxed text-foreground/90 sm:mt-6 sm:text-lg"
           />
           <Link
-            to="/chapter/$chapterId"
-            params={{ chapterId: id }}
+            to="/$lang/chapter/$chapterId"
+            params={{ lang: language, chapterId: id }}
             className="group mt-7 inline-flex items-center gap-2 rounded-full border border-white/35 bg-black/55 px-5 py-2.5 font-mono-code text-[11px] uppercase tracking-widest text-white backdrop-blur-sm transition hover:border-moss hover:text-moss sm:mt-10 sm:px-6 sm:py-3 sm:text-xs"
           >
             {t("btn_see_details")}

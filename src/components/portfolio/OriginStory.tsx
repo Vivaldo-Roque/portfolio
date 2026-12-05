@@ -21,6 +21,7 @@ type Item = {
 };
 
 function Timeline({ items }: { items: Item[] }) {
+  const { language } = useLanguage();
   return (
     <div className="relative mt-10">
       <div aria-hidden className="absolute left-5 top-0 bottom-0 w-px bg-border" />
@@ -45,15 +46,13 @@ function Timeline({ items }: { items: Item[] }) {
                 {it.title}
               </h4>
               {it.place && (
-                <p className="font-mono-code mt-1 text-xs text-muted-foreground/80">
-                  {it.place}
-                </p>
+                <p className="font-mono-code mt-1 text-xs text-muted-foreground/80">{it.place}</p>
               )}
               <p className="mt-3 text-muted-foreground">{it.body}</p>
               {it.projectId && (
                 <Link
-                  to="/projects/$projectId"
-                  params={{ projectId: it.projectId }}
+                  to="/$lang/projects/$projectId"
+                  params={{ lang: language, projectId: it.projectId }}
                   className="font-mono-code mt-4 inline-flex items-center gap-1.5 rounded-xl border border-input bg-surface/60 px-3.5 py-1.5 text-xs uppercase tracking-widest text-foreground transition hover:border-moss/60 hover:bg-moss/10 hover:text-moss"
                 >
                   {it.linkLabel || "Ver projeto"}
@@ -94,11 +93,7 @@ export default function OriginStory() {
   ];
 
   return (
-    <section
-      id="origin"
-      className="relative overflow-hidden py-32"
-      aria-label="Origin story"
-    >
+    <section id="origin" className="relative overflow-hidden py-32" aria-label="Origin story">
       <div className="absolute inset-0 bg-grid opacity-40" aria-hidden />
       <div
         className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-background to-transparent"
@@ -120,9 +115,7 @@ export default function OriginStory() {
             {t("origin_title_pre")}{" "}
             <span className="text-foreground">{t("origin_title_gradient")}</span>
           </h2>
-          <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
-            {t("origin_subtitle")}
-          </p>
+          <p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("origin_subtitle")}</p>
         </motion.div>
 
         {/* Tabs */}
