@@ -1,0 +1,62 @@
+[
+  {
+    "type": "odd",
+    "category": "CAÇA AO BUG",
+    "difficulty": 1,
+    "question": "Um pedido falhou no servidor às 17:46! Toca no BUG:",
+    "options": ["200 OK", "200 OK", "500 ERR", "200 OK"],
+    "answer": 2,
+    "hint": "200 significa sucesso; procura o código 500."
+  },
+  {
+    "type": "choice",
+    "category": "LÓGICA IF",
+    "difficulty": 1,
+    "question": "Se (bateria < 15%) então ligar carregador. A bateria está em 8%. O que o código faz?",
+    "options": ["Liga o carregador", "Aumenta o brilho", "Fecha o servidor", "Não faz nada"],
+    "answer": 0,
+    "hint": "8% é menor do que 15%, logo a condição é verdadeira."
+  },
+  {
+    "type": "order",
+    "category": "PIPELINE",
+    "difficulty": 1,
+    "question": "Toca na ordem certa para publicar o código:",
+    "steps": ["1. Codar", "2. Testar", "3. Commit", "4. Deploy"],
+    "hint": "Começa por Codar e termina no Deploy."
+  },
+  {
+    "type": "choice",
+    "category": "DEBUG VISUAL",
+    "difficulty": 2,
+    "question": "Esta linha tem um erro:  if (deploy == true { abrirSite() }  — O que falta?",
+    "options": ["Falta fechar )", "Falta uma imagem", "Falta um número", "Está tudo certo"],
+    "answer": 0,
+    "hint": "O parêntese depois de 'if (' ficou aberto."
+  },
+  {
+    "type": "order",
+    "category": "LATÊNCIA",
+    "difficulty": 2,
+    "question": "Ordena os tempos de resposta do MAIS RÁPIDO ao MAIS LENTO:",
+    "numbers": [320, 25, 110, 60],
+    "hint": "Quanto menor o número, mais rápido é o servidor."
+  },
+  {
+    "type": "memory",
+    "category": "BUILD",
+    "difficulty": 2,
+    "question": "Memoriza e repete a sequência de 4 estados do deploy:",
+    "sequenceLength": 4,
+    "hint": "Eliminámos uma opção errada deste passo."
+  },
+  {
+    "type": "odd",
+    "category": "CAÇA AO BUG",
+    "difficulty": 3,
+    "question": "17:58 em Produção! Encontra o pacote corrompido:",
+    "options": ["[200-OK]", "[200-OK]", "[200-OK]", "[200-OK]", "[500-BUG]", "[200-OK]"],
+    "answer": 4,
+    "hint": "Procura o único botão marcado como BUG."
+  }
+]

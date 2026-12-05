@@ -1,4 +1,4 @@
-﻿import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { projects, localizeProject } from "@/lib/projects";
 import ProjectShowcase from "@/components/portfolio/ProjectShowcase";
 import { useLanguage } from "@/context/language-context";
