@@ -263,7 +263,8 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
     };
     window.addEventListener("pointermove", onMove);
 
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
+    timer.connect(document);
     const SPAN = 44;
     let raf = 0;
     let smoothProgress = 0;
@@ -303,13 +304,14 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
       cachedWorldH = cachedSlotH * worldPerPx;
     };
 
-    const tick = () => {
+    const tick = (timestamp?: number) => {
       raf = requestAnimationFrame(tick);
       const vh = window.innerHeight || 1;
       if (window.scrollY > vh * 4.85) {
         return;
       }
-      const t = reduced ? 0 : clock.getElapsedTime();
+      if (!reduced) timer.update(timestamp);
+      const t = reduced ? 0 : timer.getElapsed();
       const targetProgress = Math.max(0, Math.min(4, window.scrollY / vh));
       smoothProgress += (targetProgress - smoothProgress) * 0.068;
       const sp = smoothProgress;
@@ -470,6 +472,7 @@ export default function ThreeHero({ activeChapter = 0 }: { activeChapter?: numbe
 
     return () => {
       cancelAnimationFrame(raf);
+      timer.dispose();
       ro.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("resize", measureSlotDom);

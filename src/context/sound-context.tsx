@@ -41,19 +41,10 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, String(muted));
   }, [muted]);
 
+  // Return AudioContext only after it has been unlocked by a user gesture
   const getAudioContext = useCallback((): AudioContext | null => {
     if (mutedRef.current || typeof window === "undefined") return null;
-    if (!ctxRef.current) {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return null;
-      ctxRef.current = new AudioCtx();
-    }
-    if (ctxRef.current.state === "suspended") {
-      void ctxRef.current.resume().catch(() => { });
-      return null;
-    }
+    if (!ctxRef.current || ctxRef.current.state !== "running") return null;
     return ctxRef.current;
   }, []);
 

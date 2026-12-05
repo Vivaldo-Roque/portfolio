@@ -37,8 +37,8 @@ jobs:
           GITHUB_PAGES: "true"
         run: npm run build
 
-      - name: SPA fallback (404.html)
-        run: cp dist/index.html dist/404.html
+      - name: SPA fallback and static routes (200 OK on refresh)
+        run: node scripts/generate-gh-pages-routes.mjs
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
