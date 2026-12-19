@@ -26,17 +26,19 @@ function ChapterDetail() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="pointer-events-none fixed inset-x-4 top-4 z-50 flex items-center justify-between">
-        <Link
-          to="/$lang"
-          params={{ lang }}
-          hash={chapterId}
-          className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-input bg-background/80 px-4 py-2 font-mono-code text-xs uppercase tracking-widest backdrop-blur transition hover:border-moss hover:text-moss"
-        >
-          <ArrowLeft className="h-4 w-4" /> {t("btn_back")}
-        </Link>
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-background/95 via-background/80 to-transparent px-4 pb-6 pt-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between">
+          <Link
+            to="/$lang"
+            params={{ lang }}
+            hash={chapterId}
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-input bg-black/85 px-4 py-2 font-mono-code text-xs uppercase tracking-widest text-white transition hover:border-moss hover:text-moss"
+          >
+            <ArrowLeft className="h-4 w-4" /> {t("btn_back")}
+          </Link>
 
-        <UtilityControls className="pointer-events-auto" />
+          <UtilityControls className="pointer-events-auto" />
+        </div>
       </div>
       {View ? <View /> : <p className="p-20">404</p>}
     </main>

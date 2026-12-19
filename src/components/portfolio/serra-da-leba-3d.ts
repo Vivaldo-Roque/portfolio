@@ -57,34 +57,40 @@ export const smoothstep01 = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-export function samplePose(progress: number): Pose {
+// C2-continuous quintic smootherstep (zero velocity & zero acceleration at endpoints)
+export const smootherstep01 = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * t * (t * (t * 6 - 15) + 10);
+};
+
+export function samplePoseInto(progress: number, out: Pose): Pose {
   const clamped = Math.max(0, Math.min(POSES.length - 1, progress));
   const idx = Math.min(POSES.length - 2, Math.floor(clamped));
   const k = smooth(clamped - idx);
   const a = POSES[idx];
   const b = POSES[idx + 1];
-  return {
-    camPos: [
-      lerp(a.camPos[0], b.camPos[0], k),
-      lerp(a.camPos[1], b.camPos[1], k),
-      lerp(a.camPos[2], b.camPos[2], k),
-    ],
-    lookAt: [
-      lerp(a.lookAt[0], b.lookAt[0], k),
-      lerp(a.lookAt[1], b.lookAt[1], k),
-      lerp(a.lookAt[2], b.lookAt[2], k),
-    ],
-    rigPos: [
-      lerp(a.rigPos[0], b.rigPos[0], k),
-      lerp(a.rigPos[1], b.rigPos[1], k),
-      lerp(a.rigPos[2], b.rigPos[2], k),
-    ],
-    rigRot: [
-      lerp(a.rigRot[0], b.rigRot[0], k),
-      lerp(a.rigRot[1], b.rigRot[1], k),
-      lerp(a.rigRot[2], b.rigRot[2], k),
-    ],
-  };
+  out.camPos[0] = lerp(a.camPos[0], b.camPos[0], k);
+  out.camPos[1] = lerp(a.camPos[1], b.camPos[1], k);
+  out.camPos[2] = lerp(a.camPos[2], b.camPos[2], k);
+  out.lookAt[0] = lerp(a.lookAt[0], b.lookAt[0], k);
+  out.lookAt[1] = lerp(a.lookAt[1], b.lookAt[1], k);
+  out.lookAt[2] = lerp(a.lookAt[2], b.lookAt[2], k);
+  out.rigPos[0] = lerp(a.rigPos[0], b.rigPos[0], k);
+  out.rigPos[1] = lerp(a.rigPos[1], b.rigPos[1], k);
+  out.rigPos[2] = lerp(a.rigPos[2], b.rigPos[2], k);
+  out.rigRot[0] = lerp(a.rigRot[0], b.rigRot[0], k);
+  out.rigRot[1] = lerp(a.rigRot[1], b.rigRot[1], k);
+  out.rigRot[2] = lerp(a.rigRot[2], b.rigRot[2], k);
+  return out;
+}
+
+export function samplePose(progress: number): Pose {
+  return samplePoseInto(progress, {
+    camPos: [0, 0, 0],
+    lookAt: [0, 0, 0],
+    rigPos: [0, 0, 0],
+    rigRot: [0, 0, 0],
+  });
 }
 
 const hash = (n: number) => {
@@ -129,8 +135,8 @@ export function buildPhotoAccurateLowPoly(img: HTMLImageElement): THREE.Group {
     return [pixels[idx] / 255, pixels[idx + 1] / 255, pixels[idx + 2] / 255];
   };
 
-  const cols = 88;
-  const rows = 58;
+  const cols = 60;
+  const rows = 40;
   const W = 46;
   const H = 30;
   const geo = new THREE.PlaneGeometry(W, H, cols, rows);
@@ -156,6 +162,7 @@ export function buildPhotoAccurateLowPoly(img: HTMLImageElement): THREE.Group {
   }
 
   const nonIdx = geo.toNonIndexed();
+  geo.dispose();
   nonIdx.computeVertexNormals();
   const nPos = nonIdx.attributes.position;
   const nNorm = nonIdx.attributes.normal;
@@ -248,7 +255,9 @@ export function buildPhotoAccurateLowPoly(img: HTMLImageElement): THREE.Group {
     }
 
     const zLift = 0.035;
-    const targetArr = isRockOrRoadWall && luma > 0.38 ? greenEdgePositions : edgePositions;
+    const isHighlight = isRockOrRoadWall && luma > 0.38;
+    const targetArr = isHighlight ? greenEdgePositions : edgePositions;
+    // Emit 2 edges per triangle instead of all 3 to avoid duplicating shared interior edges
     targetArr.push(
       x0,
       y0,
@@ -262,13 +271,10 @@ export function buildPhotoAccurateLowPoly(img: HTMLImageElement): THREE.Group {
       x2,
       y2,
       z2 + zLift,
-      x2,
-      y2,
-      z2 + zLift,
-      x0,
-      y0,
-      z0 + zLift,
     );
+    if (isHighlight) {
+      targetArr.push(x2, y2, z2 + zLift, x0, y0, z0 + zLift);
+    }
   }
 
   nonIdx.setAttribute("color", new THREE.BufferAttribute(colors, 3));

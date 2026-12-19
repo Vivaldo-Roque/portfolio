@@ -1,19 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import portrait from "@/assets/vivaldo-portrait.jpg";
 import { PRELOAD_FONTS, PRELOAD_IMAGES } from "@/config/profile";
-import {
-  CHAR_HOLD_MS,
-  CHARS,
-  createBuffer,
-  escapeHtml,
-  randMs,
-  renderCell,
-  renderChar,
-  toMs,
-} from "@/lib/scramble-utils";
+import { CHAR_HOLD_MS, CHARS, randMs, toMs } from "@/lib/scramble-utils";
 
 /**
  * Scrambles existing text out into green glitch characters until every character vanishes.
+ * Uses direct TextNode mutations (zero per-frame innerHTML reparsing).
  */
 class ScrambleOut {
   private el: HTMLElement;
@@ -21,11 +13,19 @@ class ScrambleOut {
     from: string;
     start: number;
     end: number;
+    isSpace: boolean;
     char: string | null;
     nextCharAt?: number;
+    cellEl?: HTMLSpanElement;
+    visualEl?: HTMLSpanElement;
+    textNode?: Text;
+    lastText: string;
+    lastDud: boolean;
+    hidden: boolean;
   }[] = [];
   private frameRequest = 0;
   private lastTickAt = 0;
+  private lastRenderAt = 0;
   private elapsedMs = 0;
 
   constructor(el: HTMLElement) {
@@ -35,40 +35,105 @@ class ScrambleOut {
 
   start(text?: string) {
     const str = String(text || this.el.textContent || "");
+    cancelAnimationFrame(this.frameRequest);
     this.queue = [];
+
+    const frag = document.createDocumentFragment();
+    let wordSpan: HTMLSpanElement | null = null;
+
     for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      const isSpace = /\s/.test(ch);
       const start = randMs(18);
       const end = start + toMs(14) + randMs(22);
-      this.queue.push({ from: str[i], start, end, char: null });
+
+      if (isSpace) {
+        wordSpan = null;
+        const textNode = document.createTextNode(ch);
+        frag.appendChild(textNode);
+        this.queue.push({
+          from: ch,
+          start,
+          end,
+          isSpace: true,
+          char: null,
+          textNode,
+          lastText: ch,
+          lastDud: false,
+          hidden: false,
+        });
+        continue;
+      }
+
+      if (!wordSpan) {
+        wordSpan = document.createElement("span");
+        wordSpan.className = "scramble-word";
+        frag.appendChild(wordSpan);
+      }
+
+      const cell = document.createElement("span");
+      cell.className = "scramble-cell";
+      cell.dataset.scrambleMeasure = ch;
+
+      const visual = document.createElement("span");
+      visual.className = "scramble-cell__visual";
+      const textNode = document.createTextNode(ch);
+      visual.appendChild(textNode);
+      cell.appendChild(visual);
+      wordSpan.appendChild(cell);
+
+      this.queue.push({
+        from: ch,
+        start,
+        end,
+        isSpace: false,
+        char: null,
+        cellEl: cell,
+        visualEl: visual,
+        textNode,
+        lastText: ch,
+        lastDud: false,
+        hidden: false,
+      });
     }
-    cancelAnimationFrame(this.frameRequest);
+
+    this.el.replaceChildren(frag);
     const now = performance.now();
     this.lastTickAt = now;
+    this.lastRenderAt = 0;
     this.elapsedMs = 0;
     this.update(now);
   }
 
   private update(now = performance.now()) {
-    const dt = Math.max(0, now - this.lastTickAt);
+    const dt = Math.max(0, Math.min(100, now - this.lastTickAt));
     this.lastTickAt = now;
     this.elapsedMs += dt;
+
+    if (this.lastRenderAt > 0 && now - this.lastRenderAt < 28) {
+      this.frameRequest = requestAnimationFrame(this.update);
+      return;
+    }
+    this.lastRenderAt = now;
+
     let done = 0;
-    const buf = createBuffer();
 
     for (let i = 0; i < this.queue.length; i++) {
       const item = this.queue[i];
-      if (/\s/.test(item.from)) {
-        if (this.elapsedMs >= item.end) {
-          done++;
-        } else {
-          buf.appendText(renderChar(item.from));
+      if (this.elapsedMs >= item.end) {
+        done++;
+        if (!item.hidden) {
+          item.hidden = true;
+          if (item.cellEl) {
+            item.cellEl.style.visibility = "hidden";
+          } else if (item.textNode) {
+            item.textNode.nodeValue = "";
+          }
         }
         continue;
       }
-      if (this.elapsedMs >= item.end) {
-        done++;
-        continue;
-      }
+      if (item.isSpace) continue;
+
       if (this.elapsedMs >= item.start) {
         if (
           !item.char ||
@@ -77,17 +142,23 @@ class ScrambleOut {
           item.char = CHARS[Math.floor(Math.random() * CHARS.length)];
           item.nextCharAt = this.elapsedMs + CHAR_HOLD_MS;
         }
-        buf.appendCell(renderCell(item.from, escapeHtml(item.char), "scramble-dud"));
-      } else {
-        buf.appendCell(renderCell(item.from, renderChar(item.from)));
+        if (item.textNode && item.lastText !== item.char) {
+          item.textNode.nodeValue = item.char;
+          item.lastText = item.char;
+        }
+        if (item.visualEl && !item.lastDud) {
+          item.visualEl.className = "scramble-cell__visual scramble-dud";
+          item.lastDud = true;
+        }
       }
     }
 
-    this.el.innerHTML = buf.toString();
     if (done < this.queue.length) {
       this.frameRequest = requestAnimationFrame(this.update);
     } else {
+      this.el.textContent = "";
       this.frameRequest = 0;
+      this.queue = [];
     }
   }
 

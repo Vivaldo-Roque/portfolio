@@ -1,22 +1,19 @@
 import { useEffect, useRef, type ElementType, type HTMLAttributes, type RefObject } from "react";
 import { useSound } from "@/context/sound-context";
-import {
-  CHAR_HOLD_MS,
-  CHARS,
-  createBuffer,
-  escapeHtml,
-  randMs,
-  renderCell,
-  renderChar,
-} from "@/lib/scramble-utils";
+import { CHAR_HOLD_MS, CHARS, randMs } from "@/lib/scramble-utils";
 
 type QueueItem = {
   from: string;
   to: string;
   start: number;
   end: number;
+  isSpace: boolean;
   char?: string;
   nextCharAt?: number;
+  visualEl?: HTMLSpanElement;
+  textNode?: Text;
+  lastText: string;
+  lastDud: boolean;
 };
 
 export class TextScrambler {
@@ -41,16 +38,65 @@ export class TextScrambler {
     const promise = new Promise<void>((res) => {
       this.resolve = res;
     });
+
+    cancelAnimationFrame(this.frameRequest);
     this.queue = [];
+
+    // Build cell DOM nodes ONCE via DocumentFragment (zero innerHTML reparsing per frame)
+    const frag = document.createDocumentFragment();
+    let wordSpan: HTMLSpanElement | null = null;
+
     for (let i = 0; i < len; i++) {
       const from = prev[i] || "";
       const to = target[i] || "";
+      const isSpace = /\s/.test(to);
       const start = randMs(40);
       const end = start + randMs(40);
-      this.queue.push({ from, to, start, end });
+
+      if (isSpace) {
+        wordSpan = null;
+        if (to === "\n") {
+          frag.appendChild(document.createElement("br"));
+        } else {
+          frag.appendChild(document.createTextNode(to));
+        }
+        this.queue.push({ from, to, start, end, isSpace: true, lastText: to, lastDud: false });
+        continue;
+      }
+
+      if (!wordSpan) {
+        wordSpan = document.createElement("span");
+        wordSpan.className = "scramble-word";
+        frag.appendChild(wordSpan);
+      }
+
+      const cell = document.createElement("span");
+      cell.className = "scramble-cell";
+      cell.dataset.scrambleMeasure = to || from || " ";
+
+      const visual = document.createElement("span");
+      visual.className = "scramble-cell__visual";
+      const initialChar = from || "\u00A0";
+      const textNode = document.createTextNode(initialChar);
+      visual.appendChild(textNode);
+      cell.appendChild(visual);
+      wordSpan.appendChild(cell);
+
+      this.queue.push({
+        from,
+        to,
+        start,
+        end,
+        isSpace: false,
+        visualEl: visual,
+        textNode,
+        lastText: initialChar,
+        lastDud: false,
+      });
     }
+
+    this.el.replaceChildren(frag);
     this.text = target;
-    cancelAnimationFrame(this.frameRequest);
     const now = performance.now();
     this.lastTickAt = now;
     this.lastRenderAt = 0;
@@ -60,16 +106,16 @@ export class TextScrambler {
   }
 
   private update(now = performance.now()) {
-    const dt = Math.max(0, now - this.lastTickAt);
+    const dt = Math.max(0, Math.min(100, now - this.lastTickAt));
     this.lastTickAt = now;
     this.elapsedMs += dt;
 
-    // Throttle DOM innerHTML rebuilds to ~35fps (matches CHAR_HOLD_MS) to avoid layout thrashing
+    // Throttle visual character mutations to ~35fps (matches CHAR_HOLD_MS)
     if (this.lastRenderAt > 0 && now - this.lastRenderAt < 28) {
       let allDone = true;
       for (let i = 0, n = this.queue.length; i < n; i++) {
         const item = this.queue[i];
-        if (!/\s/.test(item.to) && this.elapsedMs < item.end) {
+        if (!item.isSpace && this.elapsedMs < item.end) {
           allDone = false;
           break;
         }
@@ -82,20 +128,21 @@ export class TextScrambler {
     this.lastRenderAt = now;
 
     let complete = 0;
-    const buf = createBuffer();
 
     for (let i = 0, n = this.queue.length; i < n; i++) {
       const item = this.queue[i];
-      const { from, to, start, end } = item;
-      if (/\s/.test(to)) {
+      if (item.isSpace) {
         complete++;
-        buf.appendText(renderChar(to));
         continue;
       }
-      if (this.elapsedMs >= end) {
+
+      let nextChar: string;
+      let isDud = false;
+
+      if (this.elapsedMs >= item.end) {
         complete++;
-        buf.appendCell(renderCell(to, renderChar(to)));
-      } else if (this.elapsedMs >= start) {
+        nextChar = item.to;
+      } else if (this.elapsedMs >= item.start) {
         if (
           !item.char ||
           (item.nextCharAt !== undefined && this.elapsedMs >= item.nextCharAt)
@@ -103,19 +150,31 @@ export class TextScrambler {
           item.char = CHARS[Math.floor(Math.random() * CHARS.length)];
           item.nextCharAt = this.elapsedMs + CHAR_HOLD_MS;
         }
-        buf.appendCell(renderCell(to || from, escapeHtml(item.char), "scramble-dud"));
-      } else if (from) {
-        buf.appendCell(renderCell(to || from, renderChar(from)));
+        nextChar = item.char;
+        isDud = true;
       } else {
-        buf.appendCell(renderCell(to, "&nbsp;"));
+        nextChar = item.from || "\u00A0";
+      }
+
+      if (item.textNode && item.lastText !== nextChar) {
+        item.textNode.nodeValue = nextChar;
+        item.lastText = nextChar;
+      }
+      if (item.visualEl && item.lastDud !== isDud) {
+        item.visualEl.className = isDud
+          ? "scramble-cell__visual scramble-dud"
+          : "scramble-cell__visual";
+        item.lastDud = isDud;
       }
     }
 
-    this.el.innerHTML = buf.toString();
     if (complete === this.queue.length) {
+      // Collapse cell spans back into a single lightweight text node
+      this.el.textContent = this.text;
       const res = this.resolve;
       this.resolve = null;
       this.frameRequest = 0;
+      this.queue = [];
       if (res) res();
     } else {
       this.frameRequest = requestAnimationFrame(this.update);
@@ -211,18 +270,40 @@ export function useScrambleSection(
 
     let items = getItems();
     const timers: number[] = [];
+    let settleTimer = 0;
     let isActive = false;
     let runId = 0;
     let hasCheckedOnce = false;
     let checkRaf = 0;
 
+    // Cache stack index and viewport height to avoid DOM queries & layout reads on every scroll tick
+    let cachedVh = window.innerHeight || 1;
+    let cachedStackIdx = -1;
+
+    const refreshMetrics = () => {
+      const snapEl = document.querySelector<HTMLElement>(".snap-viewport");
+      cachedVh = snapEl?.getBoundingClientRect().height || window.innerHeight || 1;
+      const stacks = document.querySelectorAll<HTMLElement>("[data-stack]");
+      cachedStackIdx = -1;
+      for (let i = 0; i < stacks.length; i++) {
+        if (stacks[i] === root) {
+          cachedStackIdx = i;
+          break;
+        }
+      }
+    };
+
     const reset = () => {
-      timers.forEach((t) => window.clearTimeout(t));
+      if (settleTimer) {
+        window.clearTimeout(settleTimer);
+        settleTimer = 0;
+      }
+      for (let i = 0; i < timers.length; i++) window.clearTimeout(timers[i]);
       timers.length = 0;
-      items.forEach(({ el, scrambler }) => {
-        scrambler.stop();
-        el.textContent = el.dataset.scrambleText || "";
-      });
+      for (let i = 0; i < items.length; i++) {
+        items[i].scrambler.stop();
+        items[i].el.textContent = items[i].el.dataset.scrambleText || "";
+      }
     };
 
     const trigger = (withSound: boolean) => {
@@ -233,28 +314,23 @@ export function useScrambleSection(
       if (withSound) {
         playTextGlitchRef.current();
       }
-      items.forEach(({ el, scrambler }, idx) => {
-        el.innerHTML = "";
+      for (let idx = 0; idx < items.length; idx++) {
+        const { el, scrambler } = items[idx];
+        el.textContent = "";
         timers.push(
           window.setTimeout(() => {
             if (runId !== currentRun) return;
             scrambler.setText(el.dataset.scrambleText || "");
           }, idx * staggerMs),
         );
-      });
+      }
     };
 
     const check = () => {
-      const vh =
-        document.querySelector<HTMLElement>(".snap-viewport")?.getBoundingClientRect()
-          .height ||
-        window.innerHeight ||
-        1;
-      const stacks = Array.from(document.querySelectorAll<HTMLElement>("[data-stack]"));
-      const idx = stacks.indexOf(root);
+      const vh = cachedVh;
       let inView = false;
-      if (idx !== -1) {
-        const progress = (window.scrollY - idx * vh) / vh;
+      if (cachedStackIdx !== -1) {
+        const progress = (window.scrollY - cachedStackIdx * vh) / vh;
         inView = progress >= -0.45 && progress <= 0.55;
       } else {
         const rect = root.getBoundingClientRect();
@@ -263,7 +339,17 @@ export function useScrambleSection(
 
       if (inView && !isActive) {
         isActive = true;
-        trigger(hasCheckedOnce);
+        const withSound = hasCheckedOnce;
+        if (settleTimer) window.clearTimeout(settleTimer);
+        // Wait briefly before building scramble DOM spans so fast scrolling skips intermediate sections cleanly
+        if (!hasCheckedOnce) {
+          trigger(false);
+        } else {
+          settleTimer = window.setTimeout(() => {
+            settleTimer = 0;
+            if (isActive) trigger(withSound);
+          }, 110);
+        }
       } else if (!inView && isActive) {
         isActive = false;
         runId += 1;
@@ -280,13 +366,19 @@ export function useScrambleSection(
       });
     };
 
+    const onResize = () => {
+      refreshMetrics();
+      scheduleCheck();
+    };
+
+    refreshMetrics();
     check();
     window.addEventListener("scroll", scheduleCheck, { passive: true });
-    window.addEventListener("resize", scheduleCheck);
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
       if (checkRaf) cancelAnimationFrame(checkRaf);
       window.removeEventListener("scroll", scheduleCheck);
-      window.removeEventListener("resize", scheduleCheck);
+      window.removeEventListener("resize", onResize);
       runId += 1;
       reset();
     };

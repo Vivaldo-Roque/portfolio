@@ -25,16 +25,37 @@ export default function FloatingNav() {
     document.documentElement.classList.remove("light");
 
     const ids = ["#home", "#about", "#origin", "#work", "#skills", "#contact"];
-    const onScroll = () => {
-      setScrolled(window.scrollY > 60);
-      const vh = window.innerHeight || 1;
-      const idx = Math.min(ids.length - 1, Math.max(0, Math.round(window.scrollY / vh)));
-      setActiveSection(ids[idx]);
+    let cachedVh = window.innerHeight || 1;
+    let rafId = 0;
+
+    const run = () => {
+      rafId = 0;
+      const sy = window.scrollY;
+      setScrolled((prev) => {
+        const next = sy > 60;
+        return prev === next ? prev : next;
+      });
+      const idx = Math.min(ids.length - 1, Math.max(0, Math.round(sy / cachedVh)));
+      const nextId = ids[idx];
+      setActiveSection((prev) => (prev === nextId ? prev : nextId));
     };
 
-    onScroll();
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(run);
+    };
+    const onResize = () => {
+      cachedVh = window.innerHeight || 1;
+      onScroll();
+    };
+
+    run();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -70,13 +91,13 @@ export default function FloatingNav() {
           VR
           <span className="text-moss">{"/>"}</span>
         </a>
-        <ul className="hidden items-center gap-7 md:flex">
+        <ul className="hidden items-center gap-3.5 md:flex lg:gap-5 xl:gap-7">
           {links.map((l) => (
             <li key={l.href}>
               <a
                 href={l.href}
                 onClick={(e) => handleNavClick(e, l.href)}
-                className={`font-mono-code text-xs tracking-widest transition hover:text-white ${
+                className={`font-mono-code whitespace-nowrap text-[11px] tracking-widest transition hover:text-white xl:text-xs ${
                   activeSection === l.href ? "font-bold text-white" : "text-white/75"
                 }`}
               >

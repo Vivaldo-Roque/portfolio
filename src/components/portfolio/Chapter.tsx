@@ -67,33 +67,35 @@ export default function Chapter({ id, index }: { id: ChapterId; index: number })
       >
         <span
           aria-hidden
-          className="font-display pointer-events-none absolute -right-4 bottom-0 select-none text-[28vw] font-bold leading-none text-foreground/[0.03]"
+          className="font-display pointer-events-none absolute right-2 top-20 select-none text-[24vw] font-bold leading-none text-foreground/[0.035] lg:bottom-0 lg:right-4 lg:top-auto lg:text-[28vw]"
         >
           {cur.index}
         </span>
-        <div className="relative z-10 mx-auto w-full max-w-5xl px-5 pb-20 sm:px-6 lg:pb-0">
-          <p className="font-mono-code flex items-center gap-2.5 whitespace-nowrap text-[11px] uppercase tracking-[0.22em] text-foreground/85 sm:text-xs sm:tracking-[0.25em]">
-            <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-moss" aria-hidden />
-            <ScrambleText text={`${cur.index} / 0${CHAPTERS.length + 1} · ${t(cur.nav)}`} />
-          </p>
-          <ScrambleText
-            as="h2"
-            text={`${t(k.pre)} ${t(k.grad)}`}
-            className="font-display mt-4 text-3xl font-bold leading-[0.98] tracking-tight text-white sm:mt-5 sm:text-6xl md:text-7xl"
-          />
-          <ScrambleText
-            as="p"
-            text={t(k.sub)}
-            className="mt-4 max-w-xl text-sm leading-relaxed text-foreground/90 sm:mt-6 sm:text-lg"
-          />
-          <Link
-            to="/$lang/chapter/$chapterId"
-            params={{ lang: language, chapterId: id }}
-            className="group mt-7 inline-flex items-center gap-2 rounded-full border border-white/35 bg-black/55 px-5 py-2.5 font-mono-code text-[11px] uppercase tracking-widest text-white backdrop-blur-sm transition hover:border-moss hover:text-moss sm:mt-10 sm:px-6 sm:py-3 sm:text-xs"
-          >
-            {t("btn_see_details")}
-            <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-28 pt-20 sm:px-6 lg:pb-0 lg:pt-0">
+          <div className="max-w-xl lg:max-w-[50%] xl:max-w-[52%]">
+            <p className="font-mono-code text-stroke-body flex items-center gap-2.5 whitespace-nowrap text-[11px] uppercase tracking-[0.22em] text-white/95 sm:text-xs sm:tracking-[0.25em]">
+              <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-moss" aria-hidden />
+              <ScrambleText text={`${cur.index} / 0${CHAPTERS.length + 1} · ${t(cur.nav)}`} />
+            </p>
+            <ScrambleText
+              as="h2"
+              text={`${t(k.pre)} ${t(k.grad)}`}
+              className="font-display text-stroke-heading mt-4 text-3xl font-bold leading-[1.02] tracking-tight text-white sm:mt-5 sm:text-5xl xl:text-6xl"
+            />
+            <ScrambleText
+              as="p"
+              text={t(k.sub)}
+              className="text-stroke-body mt-4 max-w-lg text-sm leading-relaxed text-white/95 sm:mt-6 sm:text-base xl:text-lg"
+            />
+            <Link
+              to="/$lang/chapter/$chapterId"
+              params={{ lang: language, chapterId: id }}
+              className="group mt-7 inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/75 px-5 py-2.5 font-mono-code text-[11px] uppercase tracking-widest text-white transition hover:border-moss hover:text-moss sm:mt-9 sm:px-6 sm:py-3 sm:text-xs"
+            >
+              {t("btn_see_details")}
+              <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
         </div>
       </section>
     </>

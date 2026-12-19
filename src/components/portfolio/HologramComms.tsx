@@ -68,13 +68,13 @@ export function HologramComms({
   const [isGlitching, setIsGlitching] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const glitchTimerRef = useRef<number | null>(null);
   const idleVideoRef = useRef<HTMLVideoElement | null>(null);
   const hoverVideoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number>(0);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -135,15 +135,6 @@ export function HologramComms({
     v.currentTime = Math.max(0, Math.min(v.duration || 0, v.currentTime + delta));
   };
 
-  /* ── Progress ────────────────────────────────────────────────────────── */
-  useEffect(() => {
-    const id = setInterval(() => {
-      const v = activeVideo();
-      if (v && v.duration) setProgress(v.currentTime / v.duration);
-    }, 250);
-    return () => clearInterval(id);
-  }, [activeVideo]);
-
   /* ── Hover / play sync ───────────────────────────────────────────────── */
   useEffect(() => {
     if (!isPlaying) return;
@@ -157,43 +148,119 @@ export function HologramComms({
 
   const hasVideo = Boolean(idleVideoSrc);
 
-  /* ── Chroma-key canvas ───────────────────────────────────────────────── */
+  /* ── Chroma-key canvas (downscaled, frame-deduped, paused offscreen) ── */
   useEffect(() => {
     if (!hasVideo) return;
     const video = isHovered && hoverVideoSrc ? hoverVideoRef.current : idleVideoRef.current;
     const canvas = canvasRef.current;
+    const container = containerRef.current;
     if (!video || !canvas) return;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return;
 
-    const render = () => {
-      if (video.readyState >= 2 && video.videoWidth > 0) {
-        if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
-        }
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const d = frame.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const r = d[i];
-          const g = d[i + 1];
-          const b = d[i + 2];
-          const maxRB = Math.max(r, b);
-          const excess = g - maxRB;
-          if (g > 50 && excess > 14) {
-            d[i + 3] = excess > 40 ? 0 : Math.round(255 * (1 - (excess - 14) / 26));
-          } else if (excess > 8) {
-            // Suppress green spill on edge pixels
-            d[i + 1] = maxRB + 8;
-          }
-        }
-        ctx.putImageData(frame, 0, 0);
+    const MAX_W = 480;
+    let isVisible = true;
+    let lastVideoTime = -1;
+    let disposed = false;
+
+    const processFrame = () => {
+      if (video.readyState < 2 || video.videoWidth <= 0) return;
+      const curTime = video.currentTime;
+      if (curTime === lastVideoTime) return;
+      lastVideoTime = curTime;
+
+      const scale = video.videoWidth > MAX_W ? MAX_W / video.videoWidth : 1;
+      const targetW = Math.max(1, Math.round(video.videoWidth * scale));
+      const targetH = Math.max(1, Math.round(video.videoHeight * scale));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
       }
-      rafRef.current = requestAnimationFrame(render);
+
+      ctx.drawImage(video, 0, 0, targetW, targetH);
+      const frame = ctx.getImageData(0, 0, targetW, targetH);
+      const d = frame.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i];
+        const g = d[i + 1];
+        const b = d[i + 2];
+        const maxRB = r > b ? r : b;
+        const excess = g - maxRB;
+        if (g > 50 && excess > 14) {
+          d[i + 3] = excess > 40 ? 0 : Math.round(255 * (1 - (excess - 14) / 26));
+        } else if (excess > 8) {
+          d[i + 1] = maxRB + 8;
+        }
+      }
+      ctx.putImageData(frame, 0, 0);
+
+      if (progressBarRef.current && video.duration) {
+        progressBarRef.current.style.transform = `scaleX(${Math.min(1, curTime / video.duration).toFixed(4)})`;
+      }
     };
-    rafRef.current = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(rafRef.current);
+
+    const stopLoop = () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    };
+
+    const render = () => {
+      if (disposed || !isVisible || document.hidden) {
+        rafRef.current = 0;
+        return;
+      }
+      processFrame();
+      if (!video.paused && !video.ended) {
+        rafRef.current = requestAnimationFrame(render);
+      } else {
+        rafRef.current = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (!disposed && isVisible && !document.hidden && !rafRef.current) {
+        rafRef.current = requestAnimationFrame(render);
+      }
+    };
+
+    const io = container
+      ? new IntersectionObserver(
+          ([entry]) => {
+            isVisible = Boolean(entry?.isIntersecting);
+            if (isVisible) startLoop();
+            else stopLoop();
+          },
+          { threshold: 0.05 },
+        )
+      : null;
+    if (io && container) io.observe(container);
+
+    const onVis = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    const onSeekOrFrame = () => {
+      lastVideoTime = -1;
+      processFrame();
+    };
+
+    document.addEventListener("visibilitychange", onVis);
+    video.addEventListener("play", startLoop);
+    video.addEventListener("seeked", onSeekOrFrame);
+    video.addEventListener("loadeddata", onSeekOrFrame);
+
+    startLoop();
+    return () => {
+      disposed = true;
+      stopLoop();
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+      video.removeEventListener("play", startLoop);
+      video.removeEventListener("seeked", onSeekOrFrame);
+      video.removeEventListener("loadeddata", onSeekOrFrame);
+    };
   }, [hasVideo, isHovered, hoverVideoSrc]);
 
   return (
@@ -458,8 +525,9 @@ export function HologramComms({
             }}
           >
             <div
-              className="h-full rounded-full bg-cyan-400 transition-all duration-200"
-              style={{ width: `${progress * 100}%` }}
+              ref={progressBarRef}
+              className="h-full w-full origin-left rounded-full bg-cyan-400 will-change-transform"
+              style={{ transform: "scaleX(0)" }}
             />
           </div>
           {/* Buttons */}

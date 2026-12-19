@@ -176,13 +176,15 @@ export default function About() {
   useEffect(() => {
     const root = document.documentElement;
     let snapEnabled = true;
+    let rafId = 0;
+    let cachedVh = window.innerHeight || 1;
+    let stopEl = document.querySelector<HTMLElement>("[data-about-snap-stop]");
 
-    const update = () => {
-      const vh = window.innerHeight || 1;
-      const stopEl = document.querySelector<HTMLElement>("[data-about-snap-stop]");
+    const run = () => {
+      rafId = 0;
       if (stopEl) {
-        const low = Math.max(24, vh * 0.04);
-        const high = Math.max(96, vh * 0.14);
+        const low = Math.max(24, cachedVh * 0.04);
+        const high = Math.max(96, cachedVh * 0.14);
         const top = stopEl.getBoundingClientRect().top;
         if (snapEnabled && top <= low) {
           snapEnabled = false;
@@ -195,13 +197,23 @@ export default function About() {
       root.classList.toggle("snap-scroll", snapEnabled);
     };
 
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    update();
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(run);
+    };
+    const onResize = () => {
+      cachedVh = window.innerHeight || 1;
+      stopEl = document.querySelector<HTMLElement>("[data-about-snap-stop]");
+      schedule();
+    };
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    run();
 
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", onResize);
       root.classList.remove("snap-scroll");
     };
   }, []);

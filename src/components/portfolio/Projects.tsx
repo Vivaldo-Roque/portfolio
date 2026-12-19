@@ -25,11 +25,10 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
   return (
     <motion.article
       key={p.id}
-      layout
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, delay: Math.min(i * 0.04, 0.24) }}
-      className="group glass relative flex flex-col overflow-hidden rounded-2xl border border-border transition duration-300 hover:-translate-y-1 hover:border-moss/60"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface/85 transition duration-300 hover:-translate-y-1 hover:border-moss/60"
     >
       <Link
         to="/$lang/projects/$projectId"
@@ -47,14 +46,14 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
             style={{ filter: "grayscale(0.18) contrast(1.05)" }}
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent" />
 
         {/* Top-left Tier Badge: Applied in the Field vs Study/Lab */}
         <span
-          className={`font-mono-code absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] uppercase tracking-widest backdrop-blur-md ${
+          className={`font-mono-code absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] uppercase tracking-widest ${
             isField
-              ? "border-moss/45 bg-black/80 text-white"
-              : "border-white/15 bg-black/75 text-muted-foreground"
+              ? "border-moss/45 bg-black/85 text-white"
+              : "border-white/15 bg-black/80 text-muted-foreground"
           }`}
         >
           <span
@@ -66,14 +65,14 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
         </span>
 
         {/* Top-right Showcase trigger pill */}
-        <span className="font-mono-code absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-input bg-black/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-foreground backdrop-blur transition group-hover:border-moss group-hover:text-moss">
+        <span className="font-mono-code absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-input bg-black/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-foreground transition group-hover:border-moss group-hover:text-moss">
           <Play className="h-3 w-3" />
           {t("showcase_title")}
         </span>
 
         {/* Bottom-left Platform + Year */}
-        <div className="font-mono-code absolute bottom-3 left-4 right-4 flex items-center justify-between text-[10px] uppercase tracking-widest text-white/85">
-          <span className="flex items-center gap-1.5">
+        <div className="font-mono-code absolute bottom-3 left-3 right-3 flex items-center justify-between text-[10px] uppercase tracking-widest text-white">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/80 px-2.5 py-0.5">
             {p.category === "Web" ? (
               <Globe className="h-3 w-3 text-moss" />
             ) : (
@@ -81,7 +80,11 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
             )}
             {p.category === "Web" ? t("type_web") : t("type_mobile")}
           </span>
-          {p.year && <span className="text-muted-foreground">{p.year}</span>}
+          {p.year && (
+            <span className="rounded-full border border-white/15 bg-black/80 px-2.5 py-0.5 text-white/90">
+              {p.year}
+            </span>
+          )}
         </div>
       </Link>
 
@@ -138,11 +141,10 @@ function ProjectRow({ p, i }: { p: Project; i: number }) {
   const isField = p.tier !== "lab";
   return (
     <motion.article
-      layout
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, delay: Math.min(i * 0.03, 0.2) }}
-      className="group glass flex flex-col overflow-hidden rounded-2xl border border-border transition hover:border-moss/60 sm:flex-row"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface/85 transition hover:border-moss/60 sm:flex-row"
     >
       <Link
         to="/$lang/projects/$projectId"

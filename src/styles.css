@@ -141,6 +141,18 @@
   color: var(--foreground);
 }
 
+@utility text-stroke-heading {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.5px rgba(0, 0, 0, 0.72);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+}
+
+@utility text-stroke-body {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.4px rgba(0, 0, 0, 0.78);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.88);
+}
+
 @utility bg-grid {
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
@@ -181,10 +193,15 @@
 html.snap-scroll { scroll-snap-type: y mandatory; }
 .snap-target { scroll-snap-align: start; scroll-snap-stop: always; }
 .snap-viewport { height: 100vh; height: 100lvh; min-height: 100vh; min-height: 100lvh; }
-.section-sticky { position: sticky; top: 0; z-index: 0; isolation: isolate; }
-.section-sticky[data-blurring="true"] > *:not(.hero-blur-mask) { filter: blur(calc(var(--hero-blur, 0) * 16px)); opacity: calc(1 - var(--hero-blur, 0)); will-change: filter, opacity, transform; transform: translateZ(0); backface-visibility: hidden; }
-.section-sticky[data-covered="true"] > *:not(.hero-blur-mask) { opacity: 0; pointer-events: none; }
-.hero-blur-mask { position: absolute; inset: 0; z-index: 3; pointer-events: none; background-color: rgba(0,0,0,calc(var(--hero-blur, 0) * 0.25)); opacity: var(--hero-blur, 0); will-change: opacity, background-color; transform: translateZ(0); }
+.section-sticky { position: sticky; top: 0; z-index: 0; isolation: isolate; contain: layout style paint; }
+.section-sticky[data-blurring="true"] > *:not(.hero-blur-mask) {
+  opacity: calc(1 - var(--hero-blur, 0));
+  transform: translate3d(0, calc(var(--hero-blur, 0) * -28px), 0) scale(calc(1 - var(--hero-blur, 0) * 0.045));
+  will-change: opacity, transform;
+  backface-visibility: hidden;
+}
+.section-sticky[data-covered="true"] > *:not(.hero-blur-mask) { opacity: 0; visibility: hidden; pointer-events: none; }
+.hero-blur-mask { position: absolute; inset: 0; z-index: 3; pointer-events: none; background-color: #000000; opacity: calc(var(--hero-blur, 0) * 0.25); will-change: opacity; transform: translateZ(0); }
 
 /* Monako-style slim scrollbar (6px, dark track, translucent thumb, accent on hover) */
 ::-webkit-scrollbar { width: 6px; height: 6px; }

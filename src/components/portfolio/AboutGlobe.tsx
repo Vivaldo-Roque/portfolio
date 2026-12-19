@@ -24,8 +24,12 @@ export default function AboutGlobe({
     if (!mount) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setClearColor(0x000000, 0);
     mount.appendChild(renderer.domElement);
     renderer.domElement.style.cssText = "width:100%;height:100%;display:block";
@@ -69,6 +73,7 @@ export default function AboutGlobe({
     }
 
     const nonIdx = ico.toNonIndexed();
+    ico.dispose();
     nonIdx.computeVertexNormals();
     const nPos = nonIdx.attributes.position;
     const nNorm = nonIdx.attributes.normal;
@@ -258,23 +263,48 @@ export default function AboutGlobe({
 
     const clock = new THREE.Clock();
     let raf = 0;
+    let isDisposed = false;
+    let isVisible = true;
+    let lastFrameMs = performance.now();
+    let cachedDocHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     let smoothScrollProgress = 0;
     let lastGlobeAngle = 0;
     let walkPhase = 0;
 
-    const tick = () => {
+    const refreshDocHeight = () => {
+      cachedDocHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    };
+    window.addEventListener("resize", refreshDocHeight, { passive: true });
+    const bodyRo = new ResizeObserver(refreshDocHeight);
+    bodyRo.observe(document.body);
+
+    const stopLoop = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    const tick = (now = performance.now()) => {
+      if (isDisposed || !isVisible || document.hidden) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(tick);
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameMs) / 1000));
+      lastFrameMs = now;
       const t = reduced ? 0 : clock.getElapsedTime();
 
       // Calculate continuous scroll progress across the 4 journey stops [0..3]
-      const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const rawScroll = Math.max(0, Math.min(1, window.scrollY / docHeight));
+      const rawScroll = Math.max(0, Math.min(1, window.scrollY / cachedDocHeight));
       const targetStage = rawScroll * 3;
-      smoothScrollProgress += (targetStage - smoothScrollProgress) * 0.08;
+      const scrollAlpha = 1 - Math.exp(-5.0 * dt);
+      smoothScrollProgress += (targetStage - smoothScrollProgress) * scrollAlpha;
 
       // Rotate the globe so the walker steps forward from beacon 0 -> 1 -> 2 -> 3
       const targetAngle = -smoothScrollProgress * (Math.PI / 2);
-      const angularVelocity = Math.abs(targetAngle - lastGlobeAngle);
+      const angularVelocity = Math.abs(targetAngle - lastGlobeAngle) / (dt * 60);
       lastGlobeAngle = targetAngle;
 
       worldPivot.rotation.x = targetAngle;
@@ -283,7 +313,7 @@ export default function AboutGlobe({
 
       // Walking gait: legs & arms swing strongly when scrolling, plus a steady gentle stroll so the character feels alive
       const walkSpeed = reduced ? 0 : 2.6 + Math.min(14, angularVelocity * 260);
-      walkPhase += walkSpeed * 0.016;
+      walkPhase += walkSpeed * dt;
       const strideAmplitude = Math.min(0.85, 0.28 + angularVelocity * 38);
 
       const swing = Math.sin(walkPhase) * strideAmplitude;
@@ -299,24 +329,59 @@ export default function AboutGlobe({
       head.rotation.y = Math.sin(t * 0.8) * 0.12;
 
       // Pulse the active beacon at the top of the globe
-      beacons.forEach((b, idx) => {
+      for (let idx = 0; idx < beacons.length; idx++) {
+        const b = beacons[idx];
         const isCurrent = idx === activeStopRef.current;
         const sc = isCurrent ? 1.25 + Math.sin(t * 4) * 0.12 : 0.85;
         b.group.scale.setScalar(sc);
         b.ringMat.opacity = isCurrent ? 0.95 : 0.3;
         b.pillarMat.opacity = isCurrent ? 0.95 : 0.35;
-      });
+      }
 
       renderer.render(scene, camera);
     };
-    tick();
+
+    const startLoop = () => {
+      if (!isDisposed && isVisible && !document.hidden && !raf) {
+        lastFrameMs = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = Boolean(entry?.isIntersecting);
+        if (isVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.05 },
+    );
+    io.observe(mount);
+
+    const onVis = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener("visibilitychange", onVis);
+
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(raf);
+      isDisposed = true;
+      stopLoop();
+      io.disconnect();
+      bodyRo.disconnect();
       ro.disconnect();
+      window.removeEventListener("resize", refreshDocHeight);
+      document.removeEventListener("visibilitychange", onVis);
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose?.();
+        if (Array.isArray(m.material)) {
+          m.material.forEach((mat) => mat.dispose());
+        } else {
+          m.material?.dispose?.();
+        }
       });
       renderer.dispose();
       renderer.domElement.remove();
