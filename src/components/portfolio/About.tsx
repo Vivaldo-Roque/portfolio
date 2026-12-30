@@ -64,14 +64,6 @@ function JourneyStop({
       id={`stop-${stop.id}`}
       className="relative flex min-h-[75vh] items-center border-t border-border/70 py-14 sm:py-20 lg:min-h-screen lg:py-24"
     >
-      {/* Giant watermark stage number */}
-      <span
-        aria-hidden
-        className="font-display pointer-events-none absolute right-2 bottom-2 select-none text-[26vw] font-bold leading-none text-foreground/[0.03] sm:right-4 sm:bottom-4 sm:text-[22vw]"
-      >
-        {stop.num}
-      </span>
-
       <div className="relative z-10 w-full">
         {/* Top telemetry bar */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">

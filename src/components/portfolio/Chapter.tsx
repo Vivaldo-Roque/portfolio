@@ -65,12 +65,6 @@ export default function Chapter({ id, index }: { id: ChapterId; index: number })
         style={{ zIndex: index + 1 }}
         className="chapter section-sticky snap-viewport flex items-center overflow-hidden bg-transparent"
       >
-        <span
-          aria-hidden
-          className="font-display pointer-events-none absolute right-2 top-20 select-none text-[24vw] font-bold leading-none text-foreground/[0.035] lg:bottom-0 lg:right-4 lg:top-auto lg:text-[28vw]"
-        >
-          {cur.index}
-        </span>
         <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-28 pt-20 sm:px-6 lg:pb-0 lg:pt-0">
           <div className="max-w-xl lg:max-w-[50%] xl:max-w-[52%]">
             <p className="font-mono-code text-stroke-body flex items-center gap-2.5 whitespace-nowrap text-[11px] uppercase tracking-[0.22em] text-white/95 sm:text-xs sm:tracking-[0.25em]">
